@@ -1,0 +1,80 @@
+from django.contrib import admin, messages
+from django.shortcuts import redirect
+from django.urls import reverse
+from unfold.admin import ModelAdmin
+from unfold.decorators import action, display
+
+from . import services
+from .models import UECategoryMap, UEProduct, UESyncLog
+
+
+@admin.register(UEProduct)
+class UEProductAdmin(ModelAdmin):
+    list_display = ["sku", "name", "brand", "category", "price", "retail_price", "shop_price", "stock", "is_active", "in_shop"]
+    list_filter = ["is_active", "category", "brand"]
+    search_fields = ["sku", "name", "ean", "brand"]
+    readonly_fields = ["raw", "first_seen", "last_seen"]
+    autocomplete_fields = ["product"]
+    list_per_page = 50
+    actions = ["publish_to_shop", "unlink_from_shop"]
+
+    @display(description="MPC u shopu")
+    def shop_price(self, obj):
+        return services.calculate_shop_price(obj)
+
+    @display(description="U shopu", boolean=True)
+    def in_shop(self, obj):
+        return obj.product_id is not None
+
+    @admin.action(description="Objavi / ažuriraj u shopu")
+    def publish_to_shop(self, request, queryset):
+        created = updated = failed = 0
+        for item in queryset:
+            product, was_created = services.publish_item(item)
+            if product is None:
+                failed += 1
+            elif was_created:
+                created += 1
+            else:
+                updated += 1
+        messages.success(request, f"Kreirano {created}, ažurirano {updated} proizvoda. Bez cijene: {failed}.")
+
+    @admin.action(description="Odveži od proizvoda u shopu (proizvod ostaje)")
+    def unlink_from_shop(self, request, queryset):
+        n = queryset.exclude(product=None).update(product=None)
+        messages.info(request, f"Odvezano {n} artikala.")
+
+
+@admin.register(UECategoryMap)
+class UECategoryMapAdmin(ModelAdmin):
+    list_display = ["ue_category", "items_count", "category", "auto_publish"]
+    list_editable = ["category", "auto_publish"]
+    list_filter = ["auto_publish", ("category", admin.EmptyFieldListFilter)]
+    search_fields = ["ue_category"]
+
+
+@admin.register(UESyncLog)
+class UESyncLogAdmin(ModelAdmin):
+    list_display = ["started_at", "status_badge", "total", "created", "updated", "deactivated", "published", "finished_at"]
+    list_filter = ["status"]
+    readonly_fields = [f.name for f in UESyncLog._meta.fields]
+    actions_list = ["run_sync_now"]
+
+    @display(description="Status", label={"Uspješno": "success", "Greška": "danger", "U toku": "warning"})
+    def status_badge(self, obj):
+        return obj.get_status_display()
+
+    @action(description="Pokreni sinhronizaciju sada", icon="sync")
+    def run_sync_now(self, request):
+        try:
+            stats = services.run_sync()
+            messages.success(request, f"Sinhronizovano {stats['total']} artikala ({stats['created']} novih).")
+        except Exception as e:
+            messages.error(request, f"Greška: {e}")
+        return redirect(reverse("admin:ue_b2b_uesynclog_changelist"))
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

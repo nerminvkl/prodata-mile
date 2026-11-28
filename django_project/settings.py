@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "accounts",
     "pages",
     "shop",
+    "ue_b2b",
     "import_export",
 ]
 
@@ -269,3 +270,21 @@ IMPORT_EXPORT_FORMATS = [
 from import_export.formats.base_formats import XLSX, CSV
 
 IMPORT_EXPORT_FORMATS = [XLSX, CSV]
+
+# ---------------------------------------------------------------------------
+# UE B2B XML integracija (partner.ue.ba) – vidi ue_b2b/
+# Link se veže za IP prvog poziva: postavi ga SAMO na produkcijskom serveru.
+UE_B2B_URL = os.environ.get("UE_B2B_URL", "")
+UE_B2B_USE_UE_RETAIL = True          # ako UE šalje MPC, koristi njega
+UE_B2B_MARKUP_PERCENT = float(os.environ.get("UE_B2B_MARKUP_PERCENT", "15"))  # marža na nabavnu
+UE_B2B_PRICE_WITHOUT_VAT = True      # nabavna cijena iz feeda je bez PDV-a
+UE_B2B_VAT_PERCENT = 17
+UE_B2B_ROUND_TO = "0.10"             # zaokruživanje MPC (KM)
+UE_B2B_AUTO_UPDATE_PRICES = True     # ažuriraj cijene povezanih proizvoda pri svakoj sinhronizaciji
+UE_B2B_HIDE_OUT_OF_STOCK = True      # sakrij proizvod kad UE nema na stanju
+# Ako --inspect pokaže da neko polje nije prepoznato, dodaj naziv taga ovdje:
+UE_B2B_FIELD_MAP = {
+    # "sku": "SifraArtikla",
+    # "price": "VPC",
+}
+UE_B2B_ITEM_TAG = ""                 # npr. "artikal"; prazno = automatsko prepoznavanje
