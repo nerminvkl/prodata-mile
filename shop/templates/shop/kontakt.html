@@ -2,90 +2,104 @@
 {% block title %}Kontakt — ProData d.o.o.{% endblock %}
 
 {% block content %}
-<main class="container-xl py-5">
-  <h1 class="pd-page-title">Kontakt</h1>
-  <p class="pd-page-lead">Pišite nam, nazovite ili navratite u radnju u Velikoj Kladuši.</p>
+<section class="cx-head">
+  <div class="container-xl">
+    <nav class="cx-crumbs" aria-label="Putanja"><a href="{% url 'home' %}">Početna</a><span>/</span><b>Kontakt</b></nav>
+    <h1 class="cx-title">Kontakt</h1>
+    <p class="cx-sub">Pišite nam, nazovite ili navratite u radnju u Velikoj Kladuši.</p>
+    <span class="pg-status {% if nav_open.open %}is-open{% endif %}"><span class="nx-dot {% if nav_open.open %}is-open{% endif %}"></span>{{ nav_open.text }}</span>
+  </div>
+</section>
 
-  <div class="row g-4">
-    <div class="col-md-6">
-      <div class="pd-contact-card">
-        <div class="pd-contact-item">
-          <span class="pd-contact-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
-          </span>
-          <div class="pd-contact-row">
-            <strong>Adresa</strong>
-            <span>Ulica Mahmuta Zulića 11, 77 230 Velika Kladuša</span>
+<main class="container-xl pg-main">
+  <div class="row g-3 pg-quick">
+    <div class="col-6 col-lg-3">
+      <a href="tel:+38737770079" class="pg-quick-card">
+        <span class="pg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.8.6a2 2 0 0 1 1.7 2z"></path></svg></span>
+        <span class="pg-quick-label">Pozovite</span>
+        <span class="pg-quick-value">037 770-079</span>
+      </a>
+    </div>
+    <div class="col-6 col-lg-3">
+      <a href="viber://chat?number=%2B38761231363" class="pg-quick-card">
+        <span class="pg-ic pg-ic-viber"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.4 2C7.5 2 3.6 5.3 3.6 9.9c0 2.5 1.2 4.7 3.1 6.2-.1.9-.5 2.3-1.2 3.4-.1.2.1.4.3.3 1.6-.6 2.9-1.4 3.6-1.9.9.3 1.9.4 2.9.4 4.9 0 8.8-3.3 8.8-7.9C21.1 5.3 17.2 2 12.4 2z"></path></svg></span>
+        <span class="pg-quick-label">Viber</span>
+        <span class="pg-quick-value">061 231-363</span>
+      </a>
+    </div>
+    <div class="col-6 col-lg-3">
+      <a href="mailto:prodatadoo@gmail.com" class="pg-quick-card">
+        <span class="pg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"></rect><polyline points="3 7 12 13 21 7"></polyline></svg></span>
+        <span class="pg-quick-label">Email</span>
+        <span class="pg-quick-value">prodatadoo@gmail.com</span>
+      </a>
+    </div>
+    <div class="col-6 col-lg-3">
+      <a href="https://maps.google.com/?q=Mahmuta+Zuli%C4%87a+11,+77230+Velika+Kladu%C5%A1a" target="_blank" rel="noopener" class="pg-quick-card">
+        <span class="pg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></span>
+        <span class="pg-quick-label">Posjetite nas</span>
+        <span class="pg-quick-value">Mahmuta Zulića 11</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-4 mt-1">
+    <div class="col-lg-7">
+      <div class="pg-card">
+        <h2 class="pg-card-title"><span class="nx-eq" aria-hidden="true"><i></i><i></i><i></i></span>Pošaljite upit</h2>
+        <p class="pg-card-lead">Odgovaramo u toku radnog vremena, najčešće isti dan.</p>
+        {% if messages %}
+          {% for msg in messages %}
+          <div class="pg-alert {% if msg.tags == 'error' %}is-error{% endif %}">{{ msg }}</div>
+          {% endfor %}
+        {% endif %}
+        <form method="post" action="{% url 'kontakt' %}" class="pg-form">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="pg-label" for="k-name">Ime i prezime</label>
+              <input id="k-name" type="text" name="name" class="pg-input" placeholder="Vaše ime" required>
+            </div>
+            <div class="col-md-6">
+              <label class="pg-label" for="k-contact">Telefon ili email</label>
+              <input id="k-contact" type="text" name="contact" class="pg-input" placeholder="ime@email.com" required>
+            </div>
+            <div class="col-12">
+              <label class="pg-label" for="k-msg">Poruka</label>
+              <textarea id="k-msg" name="message" class="pg-input" rows="6" placeholder="Opišite šta vam treba…" required></textarea>
+            </div>
           </div>
-        </div>
-        <div class="pd-contact-item">
-          <span class="pd-contact-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.8.6a2 2 0 0 1 1.7 2z"></path></svg>
-          </span>
-          <div class="pd-contact-row">
-            <strong>Telefon / Viber</strong>
-            <span>
-              <a href="tel:+38737770079">Tel/Fax +387 37 770-079</a><br>
-              <a href="viber://chat?number=%2B38761231363">Mobitel +387 61 231-363</a><br>
-            </span>
+          <input type="text" name="website" style="display:none;" tabindex="-1" autocomplete="off">
+          {% if turnstile_site_key %}
+          <div class="mt-3">
+            <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-language="hr" data-theme="light"></div>
           </div>
-        </div>
-        <div class="pd-contact-item">
-          <span class="pd-contact-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"></rect><polyline points="3 7 12 13 21 7"></polyline></svg>
-          </span>
-          <div class="pd-contact-row">
-            <strong>Email</strong>
-            <span><a href="mailto:prodatadoo@gmail.com">prodatadoo@gmail.com</a></span>
-          </div>
-        </div>
-        <div class="pd-contact-item">
-          <span class="pd-contact-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 16 14"></polyline></svg>
-          </span>
-          <div class="pd-contact-row">
-            <strong>Radno vrijeme</strong>
-            <span>Pon–Pet 08–16h, Subota 08–13h</span>
-          </div>
-        </div>
+          {% endif %}
+          <button type="submit" class="pg-submit">Pošalji upit <span aria-hidden="true">→</span></button>
+        </form>
       </div>
     </div>
 
-<div class="col-md-6">
-  <div class="pd-contact-card">
-    <h5 style="font-weight:700;margin-bottom:20px;">Pošaljite upit</h5>
-    {% if messages %}
-      {% for msg in messages %}
-      <div class="alert {% if msg.tags == 'error' %}alert-danger{% else %}alert-success{% endif %} mb-4">
-        {{ msg }}
+    <div class="col-lg-5">
+      <div class="pg-card">
+        <h2 class="pg-card-title"><span class="nx-eq" aria-hidden="true"><i></i><i></i><i></i></span>Radno vrijeme</h2>
+        {% now "w" as dan %}
+        <ul class="pg-hours">
+          <li class="{% if dan in '12345' %}is-today{% endif %}"><span>Ponedjeljak – Petak</span><b>08:00 – 16:00</b></li>
+          <li class="{% if dan == '6' %}is-today{% endif %}"><span>Subota</span><b>08:00 – 13:00</b></li>
+          <li class="{% if dan == '0' %}is-today{% endif %}"><span>Nedjelja</span><b class="pg-closed">Zatvoreno</b></li>
+        </ul>
+        <div class="pg-address">
+          <span class="pg-ic pg-ic-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></span>
+          <div><b>ProData d.o.o.</b><br>Ulica Mahmuta Zulića 11, 77 230 Velika Kladuša</div>
+        </div>
+        <div class="pg-map">
+          <iframe title="Lokacija ProData d.o.o." loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                  src="https://maps.google.com/maps?q=Mahmuta%20Zuli%C4%87a%2011%2C%20Velika%20Kladu%C5%A1a&z=16&output=embed"></iframe>
+        </div>
       </div>
-      {% endfor %}
-    {% endif %}
-    <form method="post" action="{% url 'kontakt' %}">
-      {% csrf_token %}
-      <div class="mb-3">
-        <label class="form-label">Ime i prezime</label>
-        <input type="text" name="name" class="form-control" placeholder="Vaše ime">
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Telefon ili email</label>
-        <input type="text" name="contact" class="form-control" placeholder="ime@email.com">
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Poruka</label>
-        <textarea name="message" class="form-control" rows="5" placeholder="Opišite šta vam treba..."></textarea>
-      </div>
-      <input type="text" name="website" style="display:none;" tabindex="-1" autocomplete="off">
-      {% if turnstile_site_key %}
-      <div class="mb-3">
-        <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-language="hr" data-theme="light"></div>
-      </div>
-      {% endif %}
-      <button type="submit" class="pd-btn pd-btn-accent pd-btn-block">Pošalji upit</button>
-    </form>
+    </div>
   </div>
-</div>
-
 </main>
 {% if turnstile_site_key %}
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
