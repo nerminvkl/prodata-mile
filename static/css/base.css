@@ -831,3 +831,9 @@ body.nx-lock{overflow:hidden}
  .pd-section-head:has(.hm-tabs){flex-direction:column;align-items:flex-start}
  .hm-pos-ill{display:none}
 }
+
+/* iOS: polje manje od 16px pri fokusu zumira stranicu (pomjeranje lijevo-desno) */
+@media (max-width:991.98px){
+  input,select,textarea,.nx-search input,.hm-search input{font-size:16px !important}
+}
+html,body{overflow-x:clip}
