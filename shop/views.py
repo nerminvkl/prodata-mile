@@ -5,6 +5,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 import logging
 from django.core.mail import EmailMessage
+from .turnstile import verify_turnstile
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +28,7 @@ def catalog(request):
     brand = request.GET.get("brand")
 
     if category_slug:
-        products = products.filter(category__slug=category_slug)
+        products = products.filter(category__slug__in=category_slug.split(","))
     if brand:
         products = products.filter(brand=brand)
 
@@ -69,6 +70,10 @@ def kontakt(request):
             logger.warning('Honeypot okinut: %r', request.POST.get('website'))
             return redirect('kontakt')
 
+        if not verify_turnstile(request):
+            messages.error(request, 'Potvrda da niste robot nije uspjela. Pokušajte ponovo.')
+            return redirect('kontakt')
+
         name = request.POST.get('name', '').strip()
         contact = request.POST.get('contact', '').strip()
         message = request.POST.get('message', '').strip()
@@ -94,7 +99,7 @@ def kontakt(request):
         messages.success(request, 'Vaš upit je uspješno poslan!')
         return redirect('kontakt')
 
-    return render(request, 'shop/kontakt.html', {})
+    return render(request, 'shop/kontakt.html', {'turnstile_site_key': settings.TURNSTILE_SITE_KEY})
 
 def cart(request):
     return render(request, "shop/cart.html", {})

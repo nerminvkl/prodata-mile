@@ -131,19 +131,20 @@
     </div>
   </section>
 
-  <section class="pd-product-section pd-product-section-tint">
+  {% for section in home_sections %}
+  <section class="pd-product-section{% cycle ' pd-product-section-tint' '' %}">
     <div class="container-xl">
       <div class="pd-section-head">
         <div class="d-flex align-items-center gap-3">
           <span class="pd-section-icon pd-section-icon-accent">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17.3l-6.2 3.4L7 13.6l-5-4.9 6.9-1L12 2l3.1 5.7 6.9 1-5 4.9 1.2 7.1z"></path></svg>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"></rect><line x1="2" y1="20" x2="22" y2="20"></line></svg>
           </span>
-          <h2 class="pd-section-title">Izdvojeno</h2>
+          <h2 class="pd-section-title">{{ section.title }}</h2>
         </div>
-        <a href="{% url 'catalog' %}" class="pd-link-accent-dark">Svi proizvodi →</a>
+        <a href="{% url 'catalog' %}?category={{ section.category_param }}" class="pd-link-accent-dark">Svi {{ section.title|lower }} →</a>
       </div>
       <div class="row g-3">
-        {% for p in featured %}
+        {% for p in section.products %}
         <div class="col-6 col-md-4 col-lg-3 col-xl">
           {% include "shop/_product_card.html" with product=p %}
         </div>
@@ -151,27 +152,7 @@
       </div>
     </div>
   </section>
-
-  <section class="pd-product-section pd-product-section-dark">
-    <div class="container-xl">
-      <div class="pd-section-head">
-        <div class="d-flex align-items-center gap-3">
-          <span class="pd-section-icon pd-section-icon-accent">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8a2 2 0 0 0-2-2h-4l-6.5 6.5a1.5 1.5 0 0 0 0 2l4 4a1.5 1.5 0 0 0 2 0L20 12z"></path><circle cx="14.5" cy="9.5" r="1.2" fill="currentColor" stroke="none"></circle></svg>
-          </span>
-          <h2 class="pd-section-title text-white">Zadnje sniženo</h2>
-        </div>
-        <a href="{% url 'catalog' %}" class="pd-link-accent">Svi proizvodi →</a>
-      </div>
-      <div class="row g-3">
-        {% for p in on_sale %}
-        <div class="col-6 col-md-4 col-lg-3 col-xl">
-          {% include "shop/_product_card.html" with product=p %}
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-  </section>
+  {% endfor %}
 
   <section class="pd-pos-banner">
     <div class="pd-hero-dots"></div>
@@ -180,7 +161,7 @@
         <h2>POS kase i fiskalni sistemi</h2>
         <p>Kompletna oprema za fiskalizaciju: registar kase, fiskalni printeri, čitači barkoda i ladice za novac — sa instalacijom i obukom osoblja.</p>
       </div>
-      <a href="{% url 'pos' %}" class="pd-btn pd-btn-light">Pogledaj POS ponudu</a>
+      <a href="{% if pos_category %}{% url 'catalog' %}?category={{ pos_category.slug }}{% else %}{% url 'pos' %}{% endif %}" class="pd-btn pd-btn-light">Pogledaj POS ponudu</a>
     </div>
   </section>
 

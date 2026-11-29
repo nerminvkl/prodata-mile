@@ -288,3 +288,7 @@ UE_B2B_FIELD_MAP = {
     # "price": "VPC",
 }
 UE_B2B_ITEM_TAG = ""                 # npr. "artikal"; prazno = automatsko prepoznavanje
+
+# Cloudflare Turnstile (anti-spam za kontakt formu)
+TURNSTILE_SITE_KEY = os.environ.get("TURNSTILE_SITE_KEY", "")
+TURNSTILE_SECRET_KEY = os.environ.get("TURNSTILE_SECRET_KEY", "")

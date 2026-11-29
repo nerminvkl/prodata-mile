@@ -76,10 +76,18 @@
         <textarea name="message" class="form-control" rows="5" placeholder="Opišite šta vam treba..."></textarea>
       </div>
       <input type="text" name="website" style="display:none;" tabindex="-1" autocomplete="off">
+      {% if turnstile_site_key %}
+      <div class="mb-3">
+        <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-language="bs" data-theme="light"></div>
+      </div>
+      {% endif %}
       <button type="submit" class="pd-btn pd-btn-accent pd-btn-block">Pošalji upit</button>
     </form>
   </div>
 </div>
 
 </main>
+{% if turnstile_site_key %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endif %}
 {% endblock %}
