@@ -1,4 +1,3 @@
-from django.db.models import Q
 from django.views.generic import TemplateView
 from shop.models import Category, Product, BlogPost, Partner, HeroSlide
 
@@ -11,14 +10,38 @@ HOME_SECTIONS = [
     ("Mobilni telefoni", ["mobiln"]),
 ]
 
+# Kategorije čiji slug sadrži neku od ovih riječi su dodaci / potrošni materijal
+# i ne prikazuju se u sekcijama (npr. "toneri-za-printere", "maske-za-mobitele").
+HOME_EXCLUDE_WORDS = [
+    "dodac", "oprem", "torb", "ruksak", "mask", "futrol", "zastit", "folij",
+    "punjac", "kabl", "adapter", "baterij", "olovk", "stilus", "pen",
+    "toner", "tint", "kertridz", "kartridz", "ketridz", "papir", "drzac", "nosac",
+    "postolj", "hladnjak", "dijelov", "rezervn",
+]
+
+
+def _section_categories():
+    """Vrati {naslov sekcije: [kategorije]}.
+
+    Kategorija koja odgovara u više sekcija (npr. "dodaci-za-laptope-i-racunare")
+    ili sadrži riječ iz HOME_EXCLUDE_WORDS ne ide ni u jednu sekciju.
+    """
+    result = {title: [] for title, _ in HOME_SECTIONS}
+    for cat in Category.objects.all():
+        slug = cat.slug.lower()
+        if any(w in slug for w in HOME_EXCLUDE_WORDS):
+            continue
+        matches = [title for title, kws in HOME_SECTIONS if any(kw in slug for kw in kws)]
+        if len(matches) == 1:
+            result[matches[0]].append(cat)
+    return result
+
 
 def build_home_sections(limit=5):
     sections = []
-    for title, keywords in HOME_SECTIONS:
-        q = Q()
-        for kw in keywords:
-            q |= Q(slug__icontains=kw)
-        cats = list(Category.objects.filter(q))
+    cats_by_section = _section_categories()
+    for title, _ in HOME_SECTIONS:
+        cats = cats_by_section[title]
         if not cats:
             continue
         products = (
