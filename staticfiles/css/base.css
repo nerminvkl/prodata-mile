@@ -334,3 +334,18 @@ a:hover{color:var(--pd-accent-dark);}
   color: var(--pd-ink);
   cursor: pointer;
 }
+
+/* Hero: valovi u stilu logotipa (zamjenjuje tačke i krugove) */
+.pd-hero{
+  background:
+    radial-gradient(620px 420px at 85% 20%, rgba(56,200,255,.16), transparent 70%),
+    radial-gradient(520px 320px at 5% 105%, rgba(26,127,245,.25), transparent 70%),
+    url("../images/hero-waves.svg") center bottom / max(100%, 1100px) auto no-repeat,
+    linear-gradient(135deg,#0b1424 0%,#122546 55%,#16407e 100%);
+  padding-bottom:110px;
+}
+.pd-hero .pd-hero-dots,
+.pd-hero .pd-hero-ring{display:none;}
+@media (max-width: 767.98px){
+  .pd-hero{padding-bottom:80px;background-size:auto,auto,900px auto,auto;}
+}
