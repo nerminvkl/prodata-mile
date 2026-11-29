@@ -66,11 +66,14 @@ class UESyncLogAdmin(ModelAdmin):
 
     @action(description="Pokreni sinhronizaciju sada", icon="sync")
     def run_sync_now(self, request):
-        try:
-            stats = services.run_sync()
-            messages.success(request, f"Sinhronizovano {stats['total']} artikala ({stats['created']} novih).")
-        except Exception as e:
-            messages.error(request, f"Greška: {e}")
+        if services.start_sync_in_background():
+            messages.success(
+                request,
+                "Sinhronizacija je pokrenuta u pozadini. Za minut-dva osvježi ovu stranicu "
+                "da vidiš rezultat (status 'Uspješno').",
+            )
+        else:
+            messages.warning(request, "Sinhronizacija je već u toku. Sačekaj da završi pa osvježi stranicu.")
         return redirect(reverse("admin:ue_b2b_uesynclog_changelist"))
 
     def has_add_permission(self, request):

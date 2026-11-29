@@ -1,12 +1,14 @@
 """Sinhronizacija UE feeda u bazu i objava artikala u shop."""
 
 import logging
+import threading
 import urllib.request
+from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
 from django.core.files.base import ContentFile
-from django.db import transaction
+from django.db import connection, transaction
 from django.utils import timezone
 from django.utils.text import slugify
 
@@ -129,6 +131,36 @@ def refresh_linked_product(item):
     if changed:
         product.save(update_fields=changed + ["updated_at"])
     return bool(changed)
+
+
+# ---------------------------------------------------------------- pozadinsko pokretanje
+
+_bg_lock = threading.Lock()
+
+
+def start_sync_in_background():
+    """Pokreni run_sync u posebnoj niti (za dugme u adminu).
+
+    Vraća False ako sinhronizacija već radi (u ovom procesu ili je u bazi
+    zapis 'U toku' mlađi od 30 minuta, npr. iz cron-a).
+    """
+    recent = timezone.now() - timedelta(minutes=30)
+    if UESyncLog.objects.filter(status=UESyncLog.STATUS_RUNNING, started_at__gte=recent).exists():
+        return False
+    if not _bg_lock.acquire(blocking=False):
+        return False
+
+    def worker():
+        try:
+            run_sync()
+        except Exception:
+            log.exception("UE sinhronizacija u pozadini nije uspjela")
+        finally:
+            connection.close()
+            _bg_lock.release()
+
+    threading.Thread(target=worker, name="ue-sync", daemon=True).start()
+    return True
 
 
 # ---------------------------------------------------------------- sinhronizacija
