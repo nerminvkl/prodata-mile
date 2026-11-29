@@ -10,7 +10,10 @@ def serve_media(request, path):
         return FileResponse(open(full_path, 'rb'))
     raise Http404
 
+from shop.notifications import new_orders_status
+
 urlpatterns = [
+    path("admin/narudzbe/status/", new_orders_status, name="admin_new_orders_status"),
     path("admin/", admin.site.urls),
     path("accounts/", include("allauth.urls")),
     path("", include("pages.urls")),

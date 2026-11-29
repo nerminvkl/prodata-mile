@@ -8,6 +8,7 @@ from django.db.models.functions import Lower
 import logging
 from django.core.mail import EmailMessage
 from .turnstile import verify_turnstile
+from .notifications import notify_admin_new_order
 
 logger = logging.getLogger(__name__)
 
@@ -185,28 +186,8 @@ def checkout(request):
             for oi in order.stavke.all()
         ])
 
-        # Email adminu
-        send_mail(
-            subject=f'🛒 Nova narudžba #{order.pk} — {order.ime} {order.prezime}',
-            message=f'''Nova narudžba primljena!
-
-Kupac: {order.ime} {order.prezime}
-Telefon: {order.telefon}
-Email: {order.email}
-Adresa: {order.adresa}
-Napomena: {order.napomena}
-
-Stavke:
-{stavke_txt}
-
-Ukupno: {order.ukupno()} KM
-
-Admin: https://prodata.ba/admin/shop/order/{order.pk}/change/
-''',
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=['prodata.d.o.o@gmail.com'],
-            fail_silently=True,
-        )
+        # Email adminu (greške se upisuju u log)
+        notify_admin_new_order(order, request)
 
         # Email kupcu (ako je unio email)
         if order.email:

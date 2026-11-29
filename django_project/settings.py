@@ -242,6 +242,7 @@ EMAIL_HOST_PASSWORD = 'app-password-ovdje'
 
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 DEFAULT_FROM_EMAIL = 'prodata.d.o.o@gmail.com'
+EMAIL_TIMEOUT = 15  # sekundi – narudžba ne čeka beskonačno ako SMTP ne odgovara
 
 from django.utils.translation import gettext_lazy as _
 
@@ -254,6 +255,9 @@ UNFOLD = {
     "SITE_LOGO": lambda request: "/static/images/logopd.png",
     "SITE_BRAND": "ProData d.o.o.",
     "SITE_SYMBOL": "storefront",
+    "ENVIRONMENT": "shop.notifications.environment_callback",
+    "ENVIRONMENT_TITLE_PREFIX": "shop.notifications.environment_title_prefix",
+    "SCRIPTS": [lambda request: "/static/js/admin-orders.js"],
     "SHOW_HISTORY": True,
     "SHOW_VIEW_ON_SITE": True,
     "LOGIN": {
@@ -292,3 +296,6 @@ UE_B2B_ITEM_TAG = ""                 # npr. "artikal"; prazno = automatsko prepo
 # Cloudflare Turnstile (anti-spam za kontakt formu)
 TURNSTILE_SITE_KEY = os.environ.get("TURNSTILE_SITE_KEY", "")
 TURNSTILE_SECRET_KEY = os.environ.get("TURNSTILE_SECRET_KEY", "")
+
+# Kome ide mail o novoj narudžbi (zarezom odvojeno u env varijabli ORDER_NOTIFY_EMAILS)
+ORDER_NOTIFY_EMAILS = os.environ.get("ORDER_NOTIFY_EMAILS", "prodata.d.o.o@gmail.com").split(",")
