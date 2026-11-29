@@ -1,4 +1,5 @@
 from django.shortcuts import render, get_object_or_404
+from django.templatetags.static import static
 from .models import Category, Product, BlogPost, Partner
 from django.contrib import messages
 from django.core.paginator import Paginator
@@ -259,7 +260,7 @@ def search_ajax(request):
             'name': p.name,
             'price': str(p.sale_price if p.is_on_sale else p.price),
             'url': f'/katalog/{p.slug}/',
-            'image': p.image.url if p.image else '',
+            'image': p.image.url if p.image else static('images/nema-slike.svg'),
             'category': str(p.category) if p.category else '',
             'brand': p.brand,
         })

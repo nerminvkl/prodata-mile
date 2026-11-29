@@ -1,9 +1,10 @@
+{% load static %}
 <div class="pd-product-card">
   <a href="{% url 'product_detail' product.slug %}" class="pd-product-thumb" style="text-decoration:none;display:block;">
     {% if product.image %}
-      <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width:100%;height:100%;object-fit:cover;">
+      <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" style="width:100%;height:100%;object-fit:cover;" onerror="this.onerror=null;this.src='{% static 'images/nema-slike.svg' %}'">
     {% else %}
-      <span>Fotografija</span>
+      <img src="{% static 'images/nema-slike.svg' %}" alt="Nema slike" loading="lazy" style="width:100%;height:100%;object-fit:cover;">
     {% endif %}
     {% if badge %}
       <div class="pd-product-badge pd-product-badge-accent">{{ badge }}</div>

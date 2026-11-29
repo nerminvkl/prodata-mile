@@ -35,7 +35,7 @@ if (input) {
           } else {
             dropdown.innerHTML = data.results.map(p => `
               <a href="${p.url}" style="display:flex;align-items:center;gap:12px;padding:10px 14px;text-decoration:none;color:#161616;border-bottom:1px solid #e4e4e4;">
-                ${p.image ? `<img src="${p.image}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;flex:none;">` : '<div style="width:40px;height:40px;border-radius:8px;background:#ececec;flex:none;"></div>'}
+                <img src="${p.image || '/static/images/nema-slike.svg'}" onerror="this.onerror=null;this.src='/static/images/nema-slike.svg'" style="width:40px;height:40px;object-fit:cover;border-radius:8px;flex:none;">
                 <div>
                   <div style="font-size:13px;font-weight:600;">${p.name}</div>
                   <div style="font-size:12px;color:#7a7a7a;">${p.category}</div>
@@ -91,7 +91,7 @@ if (mobileInput) {
           } else {
             mobileDropdown.innerHTML = data.results.map(p => `
               <a href="${p.url}" style="display:flex;align-items:center;gap:12px;padding:10px 14px;text-decoration:none;color:#161616;border-bottom:1px solid #e4e4e4;">
-                ${p.image ? `<img src="${p.image}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;flex:none;">` : '<div style="width:40px;height:40px;border-radius:8px;background:#ececec;flex:none;"></div>'}
+                <img src="${p.image || '/static/images/nema-slike.svg'}" onerror="this.onerror=null;this.src='/static/images/nema-slike.svg'" style="width:40px;height:40px;object-fit:cover;border-radius:8px;flex:none;">
                 <div>
                   <div style="font-size:13px;font-weight:600;">${p.name}</div>
                   <div style="font-size:12px;color:#7a7a7a;">${p.category}</div>

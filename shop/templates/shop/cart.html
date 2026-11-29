@@ -1,4 +1,5 @@
 {% extends "_base.html" %}
+{% load static %}
 {% block title %}Korpa — ProData{% endblock %}
 {% block content %}
 <main class="container-xl py-5">
@@ -11,7 +12,9 @@
         <div class="pd-cart-row">
           <div class="d-flex gap-3 align-items-center">
             {% if item.product.image %}
-            <img src="{{ item.product.image.url }}" style="width:56px;height:56px;object-fit:cover;border-radius:8px;">
+            <img src="{{ item.product.image.url }}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px;" onerror="this.onerror=null;this.src='{% static 'images/nema-slike.svg' %}'">
+            {% else %}
+            <img src="{% static 'images/nema-slike.svg' %}" alt="Nema slike" style="width:56px;height:56px;object-fit:cover;border-radius:8px;">
             {% endif %}
             <div>
               <div style="font-weight:600;">{{ item.product.name }}</div>
