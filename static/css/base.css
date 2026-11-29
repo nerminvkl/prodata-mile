@@ -709,14 +709,12 @@ body.nx-lock{overflow:hidden}
 .pg-service p{font-size:14px;color:var(--pd-muted);margin:0}
 
 .pg-steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;position:relative}
-.pg-steps:before{content:"";position:absolute;left:12%;right:12%;top:27px;height:2px;background:linear-gradient(90deg,#38c8ff,#1a7ff5);opacity:.35}
 .pg-steps li{position:relative;text-align:center;background:#fff;border:1px solid var(--pd-border);border-radius:18px;padding:0 16px 20px;box-shadow:0 6px 18px rgba(16,26,43,.04);margin-top:27px}
 .pg-step-n{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;margin-top:-27px;margin-bottom:12px;background:linear-gradient(135deg,#38c8ff,#1a7ff5);color:#fff;font-weight:800;font-size:16px;box-shadow:0 0 0 6px var(--pd-bg),0 8px 18px rgba(26,127,245,.3)}
 .pg-steps h3{font-size:16px;font-weight:700;margin:0 0 4px}
 .pg-steps p{font-size:13.5px;color:var(--pd-muted);margin:0}
 @media (max-width:991.98px){
   .pg-steps{grid-template-columns:1fr 1fr;row-gap:28px}
-  .pg-steps:before{display:none}
 }
 @media (max-width:575.98px){
   .pg-quick-value{font-size:13.5px}
