@@ -349,3 +349,16 @@ a:hover{color:var(--pd-accent-dark);}
 @media (max-width: 767.98px){
   .pd-hero{padding-bottom:80px;background-size:auto,auto,900px auto,auto;}
 }
+
+/* POS banner: barkod-valovi i simbol beskontaktnog plaćanja (zamjenjuje tačke) */
+.pd-pos-banner{
+  background:
+    radial-gradient(520px 300px at 90% 50%, rgba(120,220,255,.28), transparent 70%),
+    url("../images/pos-waves.svg") right center / auto 100% no-repeat,
+    linear-gradient(120deg,#0a3f8f 0%,#1263cf 55%,#1f8bff 100%);
+}
+.pd-pos-banner:before,
+.pd-pos-banner .pd-hero-dots{display:none;}
+@media (max-width: 767.98px){
+  .pd-pos-banner{background-size:auto,auto 48%,auto;background-position:center,right -40px bottom 4px,center;}
+}
