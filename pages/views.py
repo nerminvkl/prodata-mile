@@ -2,20 +2,20 @@ from django.views.generic import TemplateView
 from shop.models import Category, Product, BlogPost, Partner, HeroSlide
 
 
-# Sekcije na početnoj: (naslov, ključne riječi koje se traže u slugu kategorije)
+# Sekcije na početnoj: (naslov, ključne riječi u slugu kategorije, uključi i dodatke/opremu)
 HOME_SECTIONS = [
-    ("Laptopi", ["laptop"]),
-    ("Računari", ["racunar"]),
-    ("Printeri", ["printer"]),
-    ("Mobilni telefoni", ["mobiln"]),
+    ("Laptopi", ["laptop"], False),
+    ("Računari", ["racunar"], False),
+    ("Printeri i toneri", ["printer", "toner", "tint", "kertridz", "kartridz", "ketridz"], False),
+    ("Mobilni telefoni i oprema", ["mobiln", "mobitel", "smartphone"], True),
 ]
 
 # Kategorije čiji slug sadrži neku od ovih riječi su dodaci / potrošni materijal
-# i ne prikazuju se u sekcijama (npr. "toneri-za-printere", "maske-za-mobitele").
+# i ne prikazuju se u sekcijama (npr. "maske-za-mobitele", "laptop-torbe").
 HOME_EXCLUDE_WORDS = [
     "dodac", "oprem", "torb", "ruksak", "mask", "futrol", "zastit", "folij",
     "punjac", "kabl", "adapter", "baterij", "olovk", "stilus", "pen",
-    "toner", "tint", "kertridz", "kartridz", "ketridz", "papir", "drzac", "nosac",
+    "papir", "drzac", "nosac",
     "postolj", "hladnjak", "dijelov", "rezervn",
 ]
 
@@ -26,12 +26,14 @@ def _section_categories():
     Kategorija koja odgovara u više sekcija (npr. "dodaci-za-laptope-i-racunare")
     ili sadrži riječ iz HOME_EXCLUDE_WORDS ne ide ni u jednu sekciju.
     """
-    result = {title: [] for title, _ in HOME_SECTIONS}
+    result = {title: [] for title, _, _ in HOME_SECTIONS}
     for cat in Category.objects.all():
         slug = cat.slug.lower()
-        if any(w in slug for w in HOME_EXCLUDE_WORDS):
-            continue
-        matches = [title for title, kws in HOME_SECTIONS if any(kw in slug for kw in kws)]
+        is_accessory = any(w in slug for w in HOME_EXCLUDE_WORDS)
+        matches = [
+            title for title, kws, with_accessories in HOME_SECTIONS
+            if any(kw in slug for kw in kws) and (with_accessories or not is_accessory)
+        ]
         if len(matches) == 1:
             result[matches[0]].append(cat)
     return result
@@ -40,7 +42,7 @@ def _section_categories():
 def build_home_sections(limit=5):
     sections = []
     cats_by_section = _section_categories()
-    for title, _ in HOME_SECTIONS:
+    for title, _, _ in HOME_SECTIONS:
         cats = cats_by_section[title]
         if not cats:
             continue
