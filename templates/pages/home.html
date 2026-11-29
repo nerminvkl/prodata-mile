@@ -1,5 +1,5 @@
 {% extends "_base.html" %}
-{% load static %}
+{% load static svg_tags %}
 {% block title %}ProData d.o.o. — IT oprema, POS kase i video nadzor{% endblock title %}
 
 {% block content %}
@@ -149,7 +149,7 @@
       {% for c in categories %}
       <div class="col-6 col-md-4 col-lg-3 col-xl-2 pd-cat-scroll-item">
         <a href="{% url 'catalog' %}?category={{ c.slug }}" class="pd-category-tile" title="{{ c.label }}">
-          <span class="pd-category-icon">{{ c.icon_svg|safe }}</span>
+          <span class="pd-category-icon">{% with p="t"|add:c.slug %}{{ c.icon_svg|svg_scope:p }}{% endwith %}</span>
           <span class="pd-category-label">{{ c.label }}</span>
         </a>
       </div>
@@ -184,7 +184,7 @@
       <div class="pd-section-head">
         <div class="d-flex align-items-center gap-3">
           <span class="pd-section-icon pd-section-icon-light pd-section-icon-cat">
-            {% if section.icon %}{{ section.icon|safe }}{% else %}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"></rect><line x1="2" y1="20" x2="22" y2="20"></line></svg>{% endif %}
+            {% if section.icon %}{% with p="s"|add:section.title %}{{ section.icon|svg_scope:p }}{% endwith %}{% else %}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"></rect><line x1="2" y1="20" x2="22" y2="20"></line></svg>{% endif %}
           </span>
           <h2 class="pd-section-title">{{ section.title }}</h2>
         </div>

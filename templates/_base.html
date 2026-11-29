@@ -1,4 +1,4 @@
-{% load static %}
+{% load static svg_tags %}
 <!DOCTYPE html>
 <html lang="bs">
 
@@ -123,7 +123,7 @@
         <div class="nx-mega-grid">
           {% for c in nav_categories %}
           <a href="{% url 'catalog' %}?category={{ c.slug|urlencode }}" class="nx-mega-item">
-            <span class="nx-ic">{% if c.icon_svg %}{{ c.icon_svg|safe }}{% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>{% endif %}</span>
+            <span class="nx-ic">{% if c.icon_svg %}{% with p="m"|add:c.slug %}{{ c.icon_svg|svg_scope:p }}{% endwith %}{% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>{% endif %}</span>
             <span class="nx-mega-text">{{ c.label }}<small>{{ c.n }} artik{{ c.n|pluralize:"al,ala" }}</small></span>
           </a>
           {% endfor %}
@@ -158,7 +158,7 @@
       <div class="nx-drawer-cats">
         {% for c in nav_categories %}
         <a href="{% url 'catalog' %}?category={{ c.slug|urlencode }}" class="nx-drawer-cat">
-          <span class="nx-ic">{% if c.icon_svg %}{{ c.icon_svg|safe }}{% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>{% endif %}</span>
+          <span class="nx-ic">{% if c.icon_svg %}{% with p="d"|add:c.slug %}{{ c.icon_svg|svg_scope:p }}{% endwith %}{% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>{% endif %}</span>
           <span>{{ c.label }}</span>
         </a>
         {% endfor %}
