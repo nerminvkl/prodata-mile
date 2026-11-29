@@ -1,44 +1,93 @@
 {% extends "_base.html" %}
 {% load static %}
-{% block title %}Korpa — ProData{% endblock %}
+{% block title %}Korpa — ProData d.o.o.{% endblock %}
 {% block content %}
-<main class="container-xl py-5">
-  <h1 class="pd-page-title">Vaša korpa</h1>
+<section class="cx-head ct-head">
+  <div class="container-xl">
+    <nav class="cx-crumbs" aria-label="Putanja"><a href="{% url 'home' %}">Početna</a><span>/</span><b>Korpa</b></nav>
+    <h1 class="cx-title">Vaša korpa</h1>
+    <p class="cx-sub">{% if items %}{{ broj_artikala }} {{ artikal_rijec }} · {{ ukupno|floatformat:2 }} KM{% else %}Korpa je prazna{% endif %}</p>
+  </div>
+</section>
+
+<main class="container-xl ct-main">
   {% if items %}
+  <ol class="ct-steps" aria-label="Koraci narudžbe">
+    <li class="is-active"><span>1</span>Korpa</li>
+    <li><span>2</span>Podaci za dostavu</li>
+    <li><span>3</span>Potvrda</li>
+  </ol>
+
   <div class="row g-4">
     <div class="col-lg-8">
-      <div class="pd-cart-list">
+      <div class="ct-list">
         {% for item in items %}
-        <div class="pd-cart-row">
-          <div class="d-flex gap-3 align-items-center">
+        <article class="ct-item">
+          <a href="{% url 'product_detail' item.product.slug %}" class="ct-thumb">
             {% if item.product.image %}
-            <img src="{{ item.product.image.url }}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px;" onerror="this.onerror=null;this.src='{% static 'images/nema-slike.svg' %}'">
+            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" onerror="this.onerror=null;this.src='{% static 'images/nema-slike.svg' %}'">
             {% else %}
-            <img src="{% static 'images/nema-slike.svg' %}" alt="Nema slike" style="width:56px;height:56px;object-fit:cover;border-radius:8px;">
+            <img src="{% static 'images/nema-slike.svg' %}" alt="Nema slike">
             {% endif %}
-            <div>
-              <div style="font-weight:600;">{{ item.product.name }}</div>
-              <div style="font-size:13px;color:var(--pd-muted);">{{ item.cijena }} KM × {{ item.kolicina }}</div>
-            </div>
+          </a>
+          <div class="ct-info">
+            <div class="ct-meta">{% if item.product.category %}{{ item.product.category.label }}{% endif %}{% if item.product.category and item.product.brand %} · {% endif %}{{ item.product.brand }}</div>
+            <a href="{% url 'product_detail' item.product.slug %}" class="ct-name">{{ item.product.name }}</a>
+            <div class="ct-unit">{{ item.cijena|floatformat:2 }} KM / kom{% if item.product.is_on_sale %} <s>{{ item.product.price|floatformat:2 }} KM</s>{% endif %}</div>
           </div>
-          <div class="d-flex align-items-center gap-3">
-            <span style="font-weight:700;">{{ item.subtotal }} KM</span>
-            <a href="{% url 'remove_from_cart' item.product.pk %}" style="color:var(--pd-muted);font-size:13px;">Ukloni</a>
+          <div class="ct-qty" aria-label="Količina">
+            <a href="{% url 'decrease_cart' item.product.pk %}" class="ct-qty-btn" aria-label="Smanji količinu">−</a>
+            <span class="ct-qty-n">{{ item.kolicina }}</span>
+            <a href="{% url 'add_to_cart' item.product.pk %}?from=cart" class="ct-qty-btn" aria-label="Povećaj količinu">+</a>
           </div>
-        </div>
+          <div class="ct-sub">{{ item.subtotal|floatformat:2 }} KM</div>
+          <a href="{% url 'remove_from_cart' item.product.pk %}" class="ct-remove" aria-label="Ukloni {{ item.product.name }}" title="Ukloni">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"></path><path d="M10 11v6M14 11v6"></path></svg>
+          </a>
+        </article>
         {% endfor %}
       </div>
+      <a href="{% url 'catalog' %}" class="ct-back">← Nastavi kupovinu</a>
     </div>
+
     <div class="col-lg-4">
-      <div class="pd-filter-box">
-        <h5>Ukupno</h5>
-        <div class="pd-cart-total">{{ ukupno }} KM</div>
-        <a href="{% url 'checkout' %}" class="pd-btn pd-btn-accent pd-btn-block">Naruči →</a>
-      </div>
+      <aside class="ct-summary">
+        <h2 class="ct-summary-title"><span class="nx-eq" aria-hidden="true"><i></i><i></i><i></i></span>Pregled narudžbe</h2>
+        <div class="ct-line"><span>Artikli ({{ broj_artikala }})</span><span>{{ ukupno|floatformat:2 }} KM</span></div>
+        <div class="ct-line"><span>Dostava</span><span class="ct-muted">po dogovoru</span></div>
+        <div class="ct-line"><span>Plaćanje</span><span class="ct-muted">pouzećem</span></div>
+        <div class="ct-total"><span>Ukupno</span><span>{{ ukupno|floatformat:2 }} KM</span></div>
+        <a href="{% url 'checkout' %}" class="ct-order">Naruči <span aria-hidden="true">→</span></a>
+        <ul class="ct-trust">
+          <li><span class="ct-trust-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"></path><polyline points="8.5 12 11 14.5 15.5 10"></polyline></svg></span>Garancija na svu opremu</li>
+          <li><span class="ct-trust-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 9v.01M18 15v.01"></path></svg></span>Plaćate pri preuzimanju</li>
+          <li><span class="ct-trust-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L4 20.5l1.5-4.6A8.4 8.4 0 1 1 21 11.5z"></path><path d="M9 10h6M9 13.5h4"></path></svg></span>Pitanja? <a href="viber://chat?number=%2B38761231363">Viber 061 231-363</a></li>
+        </ul>
+      </aside>
     </div>
   </div>
+
+  <div class="ct-mobile-bar">
+    <div><small>Ukupno</small><b>{{ ukupno|floatformat:2 }} KM</b></div>
+    <a href="{% url 'checkout' %}" class="ct-order">Naruči →</a>
+  </div>
   {% else %}
-  <p style="color:var(--pd-muted);">Korpa je prazna. <a href="{% url 'catalog' %}">Pregledaj katalog</a></p>
+  <div class="ct-empty">
+    <span class="ct-empty-ic"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="20" r="1.3"></circle><circle cx="18" cy="20" r="1.3"></circle><path d="M2 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 7H6"></path></svg></span>
+    <h2>Vaša korpa je prazna</h2>
+    <p>Pogledajte katalog i dodajte proizvode koji vas zanimaju.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+      <a href="{% url 'catalog' %}" class="ct-order" style="width:auto;padding:0 26px">Pregledaj katalog</a>
+      <a href="{% url 'catalog' %}?category=pos-oprema" class="ct-ghost">POS oprema</a>
+    </div>
+    {% if nav_categories %}
+    <div class="ct-empty-cats">
+      {% for c in nav_categories|slice:":8" %}
+      <a href="{% url 'catalog' %}?category={{ c.slug|urlencode }}">{{ c.label }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
   {% endif %}
 </main>
 {% endblock %}

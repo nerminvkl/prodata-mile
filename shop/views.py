@@ -200,24 +200,44 @@ def cart(request):
     ukupno = 0
     for pid, qty in cart.items():
         try:
-            p = Product.objects.get(pk=pid)
+            p = Product.objects.select_related('category').get(pk=pid)
             cijena = p.sale_price if p.is_on_sale else p.price
             items.append({'product': p, 'kolicina': qty, 'cijena': cijena, 'subtotal': cijena * qty})
             ukupno += cijena * qty
         except Product.DoesNotExist:
             pass
-    return render(request, 'shop/cart.html', {'items': items, 'ukupno': ukupno})
+    broj_artikala = sum(int(i['kolicina']) for i in items)
+    n10, n100 = broj_artikala % 10, broj_artikala % 100
+    if n10 == 1 and n100 != 11:
+        artikal_rijec = 'artikal'
+    elif 2 <= n10 <= 4 and not 12 <= n100 <= 14:
+        artikal_rijec = 'artikla'
+    else:
+        artikal_rijec = 'artikala'
+    return render(request, 'shop/cart.html', {'items': items, 'ukupno': ukupno, 'broj_artikala': broj_artikala, 'artikal_rijec': artikal_rijec})
 
 def add_to_cart(request, pk):
     cart = request.session.get('cart', {})
     cart[str(pk)] = cart.get(str(pk), 0) + 1
     request.session['cart'] = cart
+    if request.GET.get('from') == 'cart':
+        return redirect('cart')
     messages.success(request, 'Proizvod dodan u korpu.')
     return redirect(request.META.get('HTTP_REFERER', 'home'))
 
 def remove_from_cart(request, pk):
     cart = request.session.get('cart', {})
     cart.pop(str(pk), None)
+    request.session['cart'] = cart
+    return redirect('cart')
+
+def decrease_cart(request, pk):
+    cart = request.session.get('cart', {})
+    key = str(pk)
+    if key in cart:
+        cart[key] = int(cart[key]) - 1
+        if cart[key] <= 0:
+            cart.pop(key)
     request.session['cart'] = cart
     return redirect('cart')
 
