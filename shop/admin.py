@@ -99,17 +99,50 @@ class HeroSlideAdmin(ModelAdmin):
 class OrderItemInline(TabularInline):
     model = OrderItem
     extra = 0
-    readonly_fields = ["naziv", "cijena", "kolicina"]
-    tab = True
+    fields = ["naziv", "artikal", "kolicina", "cijena", "ukupno_stavke"]
+    readonly_fields = ["naziv", "artikal", "kolicina", "cijena", "ukupno_stavke"]
+    can_delete = False
+    verbose_name = "Artikal"
+    verbose_name_plural = "Naručeni artikli"
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    @display(description="Proizvod u shopu")
+    def artikal(self, obj):
+        from django.utils.html import format_html
+        if not obj.product_id:
+            return "— (obrisan)"
+        return format_html('<a href="/admin/shop/product/{}/change/" target="_blank">otvori</a>', obj.product_id)
+
+    @display(description="Ukupno")
+    def ukupno_stavke(self, obj):
+        return f"{obj.ukupno()} KM"
 
 
 @admin.register(Order)
 class OrderAdmin(ModelAdmin):
-    list_display = ["id", "ime", "prezime", "telefon", "show_status", "ukupno_display", "created_at"]
+    list_display = ["id", "ime", "prezime", "telefon", "stavke_kratko", "show_status", "ukupno_display", "created_at"]
+    list_display_links = ["id", "ime", "prezime"]
     list_filter = ["status"]
     list_filter_submit = True
-    readonly_fields = ["created_at"]
+    readonly_fields = ["created_at", "ukupno_display"]
     inlines = [OrderItemInline]
+    fieldsets = [
+        ("Kupac i dostava", {"fields": [("ime", "prezime"), ("telefon", "email"), "adresa", "napomena"]}),
+        ("Narudžba", {"fields": [("status", "created_at"), "ukupno_display"]}),
+    ]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).prefetch_related("stavke")
+
+    @display(description="Artikli")
+    def stavke_kratko(self, obj):
+        stavke = list(obj.stavke.all())
+        txt = ", ".join(f"{s.kolicina}× {s.naziv}" for s in stavke[:3])
+        if len(stavke) > 3:
+            txt += f" … (+{len(stavke) - 3})"
+        return txt
     search_fields = ["ime", "prezime", "telefon", "email"]
     actions = ["mark_u_pripremi", "mark_poslano", "mark_isporucena", "mark_otkazana"]
 
