@@ -1,41 +1,57 @@
 {% extends "_base.html" %}
-{% load static %}
-{% block title %}Katalog — ProData d.o.o.{% endblock %}
+{% load static svg_tags catalog_tags %}
+{% block title %}{{ catalog_title }} — ProData d.o.o.{% endblock %}
 
 {% block content %}
-<main class="container-xl py-4 py-lg-5">
-  <h1 class="pd-page-title">Katalog proizvoda</h1>
+<section class="cx-head">
+  <div class="container-xl">
+    <nav class="cx-crumbs" aria-label="Putanja">
+      <a href="{% url 'home' %}">Početna</a><span>/</span>
+      {% if active_cats or q %}<a href="{% url 'catalog' %}">Katalog</a><span>/</span><b>{{ catalog_title }}</b>{% else %}<b>Katalog</b>{% endif %}
+    </nav>
+    <h1 class="cx-title">{{ catalog_title }}</h1>
+    <p class="cx-sub">{{ page_obj.paginator.count }} proizvod{{ page_obj.paginator.count|pluralize:",a" }}{% if not active_cats and not q %} u {{ categories|length }} kategorij{{ categories|length|pluralize:"i,a" }}{% endif %}</p>
+  </div>
+</section>
 
+<main class="container-xl cx-main">
   <div class="row g-4">
-    <!-- Filteri (desktop) -->
-    <div class="col-lg-3 d-none d-lg-block">
-      <div class="pd-filter-box">
-        <h5>Kategorije</h5>
-        <div class="pd-filter-list">
-          <a href="{% url 'catalog' %}" class="pd-filter-check {% if not active_category %}fw-bold{% endif %}">
-            Sve kategorije
+    <!-- Kategorije (desktop) -->
+    <aside class="col-lg-3 cx-side-col">
+      <div class="cx-side">
+        <div class="cx-side-title"><span class="nx-eq" aria-hidden="true"><i></i><i></i><i></i></span>Kategorije</div>
+        <div class="cx-side-list">
+          <a href="{% url_replace category='' brand='' %}" class="cx-cat {% if not active_category %}is-active{% endif %}">
+            <span class="cx-cat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg></span>
+            <span class="cx-cat-name">Sve kategorije</span><span class="cx-cat-n">{{ total_active }}</span>
           </a>
           {% for c in categories %}
-          <a href="{% url 'catalog' %}?category={{ c.slug }}" class="pd-filter-check {% if active_category == c.slug %}fw-bold{% endif %}">
-            {{ c.label }}
+          <a href="{% url_replace category=c.slug brand='' %}" class="cx-cat {% if c in active_cats %}is-active{% endif %}">
+            <span class="cx-cat-ic">{% if c.icon_svg %}{% with p="c"|add:c.slug %}{{ c.icon_svg|svg_scope:p }}{% endwith %}{% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle></svg>{% endif %}</span>
+            <span class="cx-cat-name">{{ c.label }}</span><span class="cx-cat-n">{{ c.n }}</span>
           </a>
           {% endfor %}
         </div>
       </div>
-    </div>
+    </aside>
 
     <!-- Proizvodi -->
     <div class="col-lg-9">
-      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
-        <span style="font-size:14px;color:var(--pd-muted);">{{ page_obj.paginator.count }} proizvoda</span>
+      <div class="cx-toolbar">
+        <div class="cx-chips">
+          <span class="cx-count">{{ page_obj.paginator.count }} proizvoda</span>
+          {% if q %}<a class="cx-chip" href="{% url_replace q='' %}">„{{ q }}” <span aria-hidden="true">×</span></a>{% endif %}
+          {% for c in active_cats %}<a class="cx-chip" href="{% url_replace category='' brand='' %}">{{ c.label }} <span aria-hidden="true">×</span></a>{% endfor %}
+          {% if active_brand %}<a class="cx-chip" href="{% url_replace brand='' %}">{{ active_brand }} <span aria-hidden="true">×</span></a>{% endif %}
+          {% if q or active_cats or active_brand %}<a class="cx-clear" href="{% url 'catalog' %}">Poništi sve</a>{% endif %}
+        </div>
 
         <div class="d-flex align-items-center gap-2 flex-wrap pd-filter-bar">
           <!-- Kategorije (tablet i mobitel) -->
           <div class="dropdown pd-brand-filter pd-cat-filter">
-            <button class="pd-btn pd-btn-sm pd-brand-toggle" type="button"
-                    data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+            <button class="pd-btn pd-btn-sm pd-brand-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
-              <span class="pd-brand-toggle-label">{% if active_category %}{% for c in categories %}{% if c.slug == active_category %}{{ c.label }}{% endif %}{% endfor %}{% if "," in active_category %}Više kategorija{% endif %}{% else %}Kategorija{% endif %}</span>
+              <span class="pd-brand-toggle-label">{% if active_cats|length == 1 %}{{ active_cats.0.label }}{% elif active_cats %}Više kategorija{% else %}Kategorija{% endif %}</span>
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
             <div class="dropdown-menu pd-brand-menu">
@@ -44,29 +60,18 @@
                 <input type="search" class="pd-brand-search-input" placeholder="Pretraži kategorije…" autocomplete="off" aria-label="Pretraži kategorije">
               </div>
               <div class="pd-brand-list">
-                <a class="pd-brand-item {% if not active_category %}is-active{% endif %}" href="{% url 'catalog' %}">
-                  <span>Sve kategorije</span>
-                </a>
+                <a class="pd-brand-item {% if not active_category %}is-active{% endif %}" href="{% url_replace category='' brand='' %}"><span>Sve kategorije</span><span class="pd-brand-count">{{ total_active }}</span></a>
                 {% for c in categories %}
-                <a class="pd-brand-item {% if active_category == c.slug %}is-active{% endif %}" data-name="{{ c.label|lower }}"
-                   href="{% url 'catalog' %}?category={{ c.slug|urlencode }}">
-                  <span>{{ c.label }}</span>
-                </a>
+                <a class="pd-brand-item {% if c in active_cats %}is-active{% endif %}" data-name="{{ c.label|lower }}" href="{% url_replace category=c.slug brand='' %}"><span>{{ c.label }}</span><span class="pd-brand-count">{{ c.n }}</span></a>
                 {% endfor %}
                 <div class="pd-brand-empty" hidden>Nema rezultata</div>
               </div>
             </div>
           </div>
 
-          {% if active_brand %}
-          <a href="?{% if active_category %}category={{ active_category|urlencode }}{% endif %}"
-             style="font-size:13px;color:var(--pd-accent);">× {{ active_brand }}</a>
-          {% endif %}
-
           {% if brands %}
           <div class="dropdown pd-brand-filter">
-            <button class="pd-btn pd-btn-sm pd-brand-toggle" type="button"
-                    data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+            <button class="pd-btn pd-btn-sm pd-brand-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.5 10 19 14 21 14 12.5 22 3"></polygon></svg>
               <span class="pd-brand-toggle-label">{% if active_brand %}{{ active_brand }}{% else %}Brand{% endif %}</span>
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -77,69 +82,79 @@
                 <input type="search" class="pd-brand-search-input" placeholder="Pretraži brandove…" autocomplete="off" aria-label="Pretraži brandove">
               </div>
               <div class="pd-brand-list">
-                <a class="pd-brand-item {% if not active_brand %}is-active{% endif %}"
-                   href="?{% if active_category %}category={{ active_category|urlencode }}{% endif %}">
-                  <span>Svi brandovi</span>
-                </a>
+                <a class="pd-brand-item {% if not active_brand %}is-active{% endif %}" href="{% url_replace brand='' %}"><span>Svi brandovi</span></a>
                 {% for b in brands %}
-                <a class="pd-brand-item {% if active_brand == b.brand %}is-active{% endif %}" data-name="{{ b.brand|lower }}"
-                   href="?{% if active_category %}category={{ active_category|urlencode }}&{% endif %}brand={{ b.brand|urlencode }}">
-                  <span>{{ b.brand }}</span><span class="pd-brand-count">{{ b.n }}</span>
-                </a>
+                <a class="pd-brand-item {% if active_brand == b.brand %}is-active{% endif %}" data-name="{{ b.brand|lower }}" href="{% url_replace brand=b.brand %}"><span>{{ b.brand }}</span><span class="pd-brand-count">{{ b.n }}</span></a>
                 {% endfor %}
                 <div class="pd-brand-empty" hidden>Nema rezultata</div>
               </div>
             </div>
           </div>
           {% endif %}
+
+          <div class="dropdown cx-sort">
+            <button class="pd-btn pd-btn-sm pd-brand-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h13M3 12h9M3 18h5"></path><path d="M18 8v12M15 17l3 3 3-3"></path></svg>
+              <span class="pd-brand-toggle-label">{{ sort_label }}</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end pd-brand-menu cx-sort-menu">
+              <div class="pd-brand-list">
+                {% for key, label in sorts %}
+                <a class="pd-brand-item {% if sort == key %}is-active{% endif %}" href="{% if key == 'novo' %}{% url_replace sort='' %}{% else %}{% url_replace sort=key %}{% endif %}"><span>{{ label }}</span></a>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
       <div class="row g-3">
         {% for p in products %}
-        <div class="col-6 col-md-4 col-lg-3">
+        <div class="col-6 col-md-4 col-xl-3">
           {% include "shop/_product_card.html" with product=p %}
         </div>
         {% empty %}
         <div class="col-12">
-          <p class="text-muted">Nema proizvoda u ovoj kategoriji.</p>
+          <div class="cx-empty">
+            <span class="cx-empty-ic"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg></span>
+            <h3>Nema proizvoda za odabrane filtere</h3>
+            <p>Pokušajte drugu kategoriju, brand ili pojam za pretragu.</p>
+            <a href="{% url 'catalog' %}" class="pd-btn pd-btn-accent">Poništi filtere</a>
+          </div>
         </div>
         {% endfor %}
       </div>
 
-      <!-- Paginacija -->
       {% if page_obj.has_other_pages %}
-      <div class="d-flex justify-content-center gap-2 mt-5">
+      <nav class="cx-pages" aria-label="Stranice">
         {% if page_obj.has_previous %}
-        <a href="?{% if active_category %}category={{ active_category|urlencode }}&{% endif %}{% if active_brand %}brand={{ active_brand|urlencode }}&{% endif %}page={{ page_obj.previous_page_number }}"
-           class="pd-btn pd-btn-sm" style="background:var(--pd-surface);border:1px solid var(--pd-border);color:var(--pd-ink);">
-          ← Prethodna
-        </a>
+        <a class="cx-page cx-page-nav" href="{% url_replace page=page_obj.previous_page_number %}" aria-label="Prethodna">←</a>
         {% endif %}
-
+        {% if page_obj.number > 3 %}
+        <a class="cx-page" href="{% url_replace page=1 %}">1</a>
+        {% if page_obj.number > 4 %}<span class="cx-page-gap">…</span>{% endif %}
+        {% endif %}
         {% for num in page_obj.paginator.page_range %}
-          {% if page_obj.number == num %}
-          <span class="pd-btn pd-btn-sm pd-btn-accent">{{ num }}</span>
+          {% if num == page_obj.number %}
+          <span class="cx-page is-active" aria-current="page">{{ num }}</span>
           {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-          <a href="?{% if active_category %}category={{ active_category|urlencode }}&{% endif %}{% if active_brand %}brand={{ active_brand|urlencode }}&{% endif %}page={{ num }}"
-             class="pd-btn pd-btn-sm" style="background:var(--pd-surface);border:1px solid var(--pd-border);color:var(--pd-ink);">
-            {{ num }}
-          </a>
+          <a class="cx-page" href="{% url_replace page=num %}">{{ num }}</a>
           {% endif %}
         {% endfor %}
-
-        {% if page_obj.has_next %}
-        <a href="?{% if active_category %}category={{ active_category|urlencode }}&{% endif %}{% if active_brand %}brand={{ active_brand|urlencode }}&{% endif %}page={{ page_obj.next_page_number }}"
-           class="pd-btn pd-btn-sm" style="background:var(--pd-surface);border:1px solid var(--pd-border);color:var(--pd-ink);">
-          Sljedeća →
-        </a>
+        {% if page_obj.number < page_obj.paginator.num_pages|add:'-2' %}
+        {% if page_obj.number < page_obj.paginator.num_pages|add:'-3' %}<span class="cx-page-gap">…</span>{% endif %}
+        <a class="cx-page" href="{% url_replace page=page_obj.paginator.num_pages %}">{{ page_obj.paginator.num_pages }}</a>
         {% endif %}
-      </div>
+        {% if page_obj.has_next %}
+        <a class="cx-page cx-page-nav" href="{% url_replace page=page_obj.next_page_number %}" aria-label="Sljedeća">→</a>
+        {% endif %}
+      </nav>
       {% endif %}
-
     </div>
   </div>
 </main>
+
 <style>
   .pd-brand-toggle{display:inline-flex;align-items:center;gap:8px;background:var(--pd-surface);border:1px solid var(--pd-border);color:var(--pd-ink);max-width:220px}
   .pd-brand-toggle-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

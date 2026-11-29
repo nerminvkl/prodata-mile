@@ -25,15 +25,32 @@ def home(request):
     }
     return render(request, "shop/home.html", context)
 
-def catalog(request):
-    products = Product.objects.filter(is_active=True)
-    category_slug = request.GET.get("category")
-    brand = request.GET.get("brand")
+CATALOG_SORTS = {
+    "novo": ("Najnovije", ["-created_at"]),
+    "cijena_asc": ("Cijena: od najniže", ["eff_price", "name"]),
+    "cijena_desc": ("Cijena: od najviše", ["-eff_price", "name"]),
+    "naziv": ("Naziv A–Z", [Lower("name")]),
+}
 
+
+def catalog(request):
+    from django.db.models.functions import Coalesce
+
+    products = Product.objects.filter(is_active=True).select_related("category")
+    category_slug = request.GET.get("category", "").strip()
+    brand = request.GET.get("brand", "").strip()
+    q = request.GET.get("q", "").strip()
+    sort = request.GET.get("sort", "novo")
+    if sort not in CATALOG_SORTS:
+        sort = "novo"
+
+    if q:
+        for word in q.split():
+            products = products.filter(Q(name__icontains=word) | Q(brand__icontains=word))
     if category_slug:
         products = products.filter(category__slug__in=category_slug.split(","))
 
-    # Brendovi samo iz odabrane kategorije, sa brojem proizvoda
+    # Brendovi samo iz odabrane kategorije/pretrage, sa brojem proizvoda
     brands = (
         products.exclude(brand="")
         .values("brand")
@@ -44,17 +61,41 @@ def catalog(request):
     if brand:
         products = products.filter(brand=brand)
 
-    paginator = Paginator(products, 50)
-    page_number = request.GET.get('page')
-    page_obj = paginator.get_page(page_number)
+    products = products.annotate(eff_price=Coalesce("sale_price", "price")).order_by(*CATALOG_SORTS[sort][1])
+
+    paginator = Paginator(products, 48)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    categories = list(
+        Category.objects.annotate(n=Count("products", filter=Q(products__is_active=True)))
+        .filter(n__gt=0)
+        .order_by("order", "label")
+    )
+    active_slugs = category_slug.split(",") if category_slug else []
+    active_cats = [c for c in categories if c.slug in active_slugs]
+    if q:
+        title = f"Rezultati za „{q}”"
+    elif len(active_cats) == 1:
+        title = active_cats[0].label
+    elif active_cats:
+        title = " · ".join(c.label for c in active_cats[:3])
+    else:
+        title = "Katalog proizvoda"
 
     context = {
         "products": page_obj,
         "page_obj": page_obj,
-        "categories": Category.objects.all(),
+        "categories": categories,
         "active_category": category_slug,
+        "active_cats": active_cats,
         "brands": brands,
         "active_brand": brand,
+        "q": q,
+        "sort": sort,
+        "sort_label": CATALOG_SORTS[sort][0],
+        "sorts": [(k, v[0]) for k, v in CATALOG_SORTS.items()],
+        "catalog_title": title,
+        "total_active": sum(c.n for c in categories),
     }
     return render(request, "shop/catalog.html", context)
 
