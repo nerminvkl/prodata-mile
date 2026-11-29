@@ -1,240 +1,228 @@
 {% extends "_base.html" %}
-{% load static svg_tags %}
+{% load static svg_tags catalog_tags %}
 {% block title %}ProData d.o.o. — IT oprema, POS kase i video nadzor{% endblock title %}
 
 {% block content %}
-<main>
+<main class="hm">
 
-{% if hero_slides %}
-  {% for slide in hero_slides %}
-  <section class="pd-hero">
-    <div class="pd-hero-dots"></div>
-    <div class="pd-hero-ring pd-hero-ring-1"></div>
-    <div class="pd-hero-ring pd-hero-ring-2"></div>
-    <div class="container-xl pd-hero-grid">
-      <div>
-        {% if slide.subtitle %}
-        <span class="pd-badge">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2l2.9 6.6L22 9.3l-5 4.9 1.2 7.1L12 17.9l-6.2 3.4L7 14.2 2 9.3l7.1-.7z"></path></svg>
-          {{ slide.subtitle }}
+  {# ---------------- Hero ---------------- #}
+  {% with slide=hero_slides.0 %}
+  <section class="hm-hero">
+    <div class="container-xl hm-hero-grid">
+      <div class="hm-hero-copy">
+        <span class="hm-chip">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l2.9 6.6L22 9.3l-5 4.9 1.2 7.1L12 17.9l-6.2 3.4L7 14.2 2 9.3l7.1-.7z"/></svg>
+          {% if slide and slide.subtitle %}{{ slide.subtitle }}{% else %}Ovlašteni distributer i serviser · Velika Kladuša{% endif %}
         </span>
-        {% endif %}
-        <h1 class="pd-hero-title">{{ slide.title }}</h1>
-        {% if slide.description %}
-        <p class="pd-hero-text">{{ slide.description }}</p>
-        {% endif %}
-        <div class="d-flex flex-wrap gap-3">
-          {% if slide.btn_primary_text %}
-          <a href="{{ slide.btn_primary_url }}" class="pd-btn pd-btn-accent">{{ slide.btn_primary_text }}</a>
-          {% endif %}
-          {% if slide.btn_secondary_text %}
-          <a href="{{ slide.btn_secondary_url }}" class="pd-btn pd-btn-outline-light">{{ slide.btn_secondary_text }}</a>
-          {% endif %}
-        </div>
-      </div>
-      <div class="pd-hero-figure">
-        {% if slide.image %}
-        <img src="{{ slide.image.url }}" alt="{{ slide.title }}" style="width:100%;height:100%;object-fit:cover;">
+        {% if slide %}
+        <h1 class="hm-hero-title">{{ slide.title }}</h1>
         {% else %}
-        <span>Fotografija prodavnice</span>
+        <h1 class="hm-hero-title">IT oprema, POS kase i video nadzor <span class="hm-grad">na jednom mjestu</span></h1>
         {% endif %}
+        <p class="hm-hero-text">{% if slide and slide.description %}{{ slide.description }}{% else %}Računari, laptopi, fiskalni sistemi i kamere za firme, radnje i domaćinstva — uz servis i podršku od ljudi koje poznajete.{% endif %}</p>
+
+        <form class="hm-search" action="{% url 'catalog' %}" method="get" role="search">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="search" name="q" placeholder="Šta tražite? npr. laptop i5, fiskalni printer…" aria-label="Pretraga proizvoda">
+          <button type="submit" class="pd-btn pd-btn-accent">Traži</button>
+        </form>
+        <div class="hm-popular">
+          <span>Popularno:</span>
+          <a href="{% url 'catalog' %}?q=laptop">Laptopi</a>
+          <a href="{% url 'catalog' %}?q=fiskalni">Fiskalni printeri</a>
+          <a href="{% url 'catalog' %}?q=toner">Toneri</a>
+          <a href="{% url 'catalog' %}?q=kamera">IP kamere</a>
+          <a href="{% url 'catalog' %}?q=ssd">SSD</a>
+        </div>
+      </div>
+
+      <div class="hm-bento">
+        <a class="hm-tile hm-tile-big" href="{% if pos_category %}{% url 'catalog' %}?category={{ pos_category.slug }}{% else %}{% url 'pos' %}{% endif %}">
+          <span class="hm-k">POS rješenja</span>
+          <b>Kasa + fiskalni printer + instalacija</b>
+          <small>Kompletan paket za radnju ili ugostiteljski objekat</small>
+          <span class="hm-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          <img src="{% static 'images/ill/hm-pos.svg' %}" alt="" class="hm-ill">
+        </a>
+        <a class="hm-tile" href="{% url 'catalog' %}{% if laptop_category %}?category={{ laptop_category.slug }}{% else %}?q=laptop{% endif %}">
+          <span class="hm-k">Laptopi</span>
+          <b>Za posao i kuću</b>
+          <img src="{% static 'images/ill/hm-laptop.svg' %}" alt="" class="hm-ill">
+        </a>
+        <a class="hm-tile" href="{% url 'catalog' %}{% if video_category %}?category={{ video_category.slug }}{% else %}?q=kamera{% endif %}">
+          <span class="hm-k">Video nadzor</span>
+          <b>Kamere i snimači</b>
+          <img src="{% static 'images/ill/hm-cam.svg' %}" alt="" class="hm-ill">
+        </a>
       </div>
     </div>
   </section>
-  {% endfor %}
-{% else %}
-  <section class="pd-hero">
-    <div class="pd-hero-dots"></div>
-    <div class="pd-hero-ring pd-hero-ring-1"></div>
-    <div class="pd-hero-ring pd-hero-ring-2"></div>
-    <div class="container-xl pd-hero-grid">
-      <div>
-        <span class="pd-badge">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2l2.9 6.6L22 9.3l-5 4.9 1.2 7.1L12 17.9l-6.2 3.4L7 14.2 2 9.3l7.1-.7z"></path></svg>
-          Ovlašteni distributer i serviser
+  {% endwith %}
+
+  {# ---------------- Prednosti ---------------- #}
+  <section class="container-xl">
+    <div class="hm-trust">
+      <div class="hm-trust-item">
+        <span class="pd-info-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3.5V16h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/></svg></span>
+        <div><b>Brza dostava</b><small>Velika Kladuša i okolina</small></div>
+      </div>
+      <div class="hm-trust-item">
+        <span class="pd-info-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><polyline points="8.5 12 11 14.5 15.5 10"/></svg></span>
+        <div><b>Garancija</b><small>Na svu prodatu opremu</small></div>
+      </div>
+      <div class="hm-trust-item">
+        <span class="pd-info-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg></span>
+        <div><b>Plaćanje pouzećem</b><small>Plaćate pri preuzimanju</small></div>
+      </div>
+      <div class="hm-trust-item">
+        <span class="pd-info-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L4 20.5l1.5-4.6A8.4 8.4 0 1 1 21 11.5z"/><path d="M9 10h6M9 13.5h4"/></svg></span>
+        <div><b>Viber podrška</b><small>Brz odgovor na upite</small></div>
+      </div>
+    </div>
+  </section>
+
+  {# ---------------- Kategorije ---------------- #}
+  {% if categories %}
+  <section class="container-xl hm-sec">
+    <div class="pd-section-head">
+      <div class="d-flex align-items-center gap-3">
+        <span class="pd-section-icon pd-section-icon-light">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
         </span>
-        <h1 class="pd-hero-title">IT oprema, POS kase i video nadzor</h1>
-        <p class="pd-hero-text">ProData d.o.o. prodaje i servisira računare, POS/fiskalne sisteme i opremu za video nadzor za firme, radnje i domaćinstva u Velikoj Kladuši i okolini.</p>
-        <div class="d-flex flex-wrap gap-3">
-          <a href="{% url 'catalog' %}" class="pd-btn pd-btn-accent">Pregledaj katalog</a>
-          <a href="{% url 'pos' %}" class="pd-btn pd-btn-outline-light">POS rješenja</a>
-        </div>
+        <h2 class="pd-section-title">Kategorije</h2>
       </div>
-      <div class="pd-hero-figure">
-        <span>Fotografija prodavnice</span>
-      </div>
+      <a href="{% url 'catalog' %}" class="pd-link-accent">Sve kategorije →</a>
     </div>
-  </section>
-{% endif %}
-
-  <section class="container-xl py-4">
-    <div class="row g-3">
-      <div class="col-12 col-md-6 col-lg-3">
-        <div class="pd-info-card">
-          <div class="pd-info-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3z"></path><path d="M14 9h4l3 3.5V16h-7z"></path><circle cx="7" cy="18" r="1.8"></circle><circle cx="17.5" cy="18" r="1.8"></circle></svg></div>
-          <div><h5>Brza dostava</h5><p>Velika Kladuša i okolina</p></div>
-        </div>
-      </div>
-      <div class="col-12 col-md-6 col-lg-3">
-        <div class="pd-info-card">
-          <div class="pd-info-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"></path><polyline points="8.5 12 11 14.5 15.5 10"></polyline></svg></div>
-          <div><h5>Garancija</h5><p>Na svu prodatu opremu</p></div>
-        </div>
-      </div>
-      <div class="col-12 col-md-6 col-lg-3">
-        <div class="pd-info-card">
-          <div class="pd-info-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 9v.01M18 15v.01"></path></svg></div>
-          <div><h5>Plaćanje pouzećem</h5><p>Plaćate pri preuzimanju</p></div>
-        </div>
-      </div>
-      <div class="col-12 col-md-6 col-lg-3">
-        <div class="pd-info-card">
-          <div class="pd-info-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L4 20.5l1.5-4.6A8.4 8.4 0 1 1 21 11.5z"></path><path d="M9 10h6M9 13.5h4"></path></svg></div>
-          <div><h5>Viber podrška</h5><p>Brz odgovor na upite</p></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <style>
-    .pd-cat-section { padding-top: 40px; padding-bottom: 8px; }
-    .pd-cat-section + .pd-product-section { padding-top: 44px; }
-    .pd-section-icon-cat svg { width: 18px; height: 18px; display: block; }
-    /* 6 artikala: mobitel 3×2, tablet 2×3, laptop 4 u redu, desktop 5 u redu */
-    @media (min-width: 992px) and (max-width: 1199.98px) { .pd-hide-lg { display: none; } }
-    @media (min-width: 1200px) { .pd-hide-xl { display: none; } }
-    @media (max-width: 991.98px) {
-      .pd-cat-section { padding-top: 28px; padding-bottom: 4px; }
-      .pd-product-section { padding: 36px 0; }
-      .pd-cat-section + .pd-product-section { padding-top: 30px; }
-    }
-    /* Kategorije: horizontalni scroll na laptopu manjeg ekrana, tabletu i mobitelu */
-    @media (max-width: 991.98px) {
-      .pd-cat-scroll {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        overflow-y: hidden;
-        scroll-snap-type: x mandatory;
-        scroll-padding-left: calc(var(--bs-gutter-x) * .5);
-        -webkit-overflow-scrolling: touch;
-        overscroll-behavior-x: contain;
-        scrollbar-width: none;
-        padding-bottom: 6px;
-        margin-right: calc(-1 * var(--bs-gutter-x, 1.5rem));
-        -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
-                mask-image: linear-gradient(to right, #000 85%, transparent);
-      }
-      .pd-cat-scroll::-webkit-scrollbar { display: none; }
-      .pd-cat-scroll-item {
-        flex: 0 0 auto;
-        width: 150px;
-        scroll-snap-align: start;
-      }
-      .pd-cat-scroll-item:last-child { margin-right: 24px; }
-      .pd-cat-scroll-item .pd-category-tile { height: 100%; padding: 14px 8px; gap: 8px; justify-content: flex-start; }
-      .pd-cat-scroll-item .pd-category-label {
-        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-        overflow: hidden; line-height: 1.3; min-height: 2.6em;
-      }
-    }
-    @media (max-width: 575.98px) {
-      .pd-cat-scroll-item { width: 112px; }
-      .pd-cat-scroll-item .pd-category-label { font-size: 12px; }
-    }
-  </style>
-
-  <section class="container-xl pd-cat-section">
-    <h2 class="pd-section-title mb-3 mb-lg-4">Kategorije</h2>
-    <div class="row g-2 g-lg-3 pd-cat-scroll">
+    <div class="hm-cats">
       {% for c in categories %}
-      <div class="col-6 col-md-4 col-lg-3 col-xl-2 pd-cat-scroll-item">
-        <a href="{% url 'catalog' %}?category={{ c.slug }}" class="pd-category-tile" title="{{ c.label }}">
-          <span class="pd-category-icon">{% with p="t"|add:c.slug %}{{ c.icon_svg|svg_scope:p }}{% endwith %}</span>
-          <span class="pd-category-label">{{ c.label }}</span>
+      <a href="{% url 'catalog' %}?category={{ c.slug }}" class="hm-cat" title="{{ c.label }}">
+        <span class="hm-cat-ic">{% if c.icon_svg %}{% with p="t"|add:c.slug %}{{ c.icon_svg|svg_scope:p }}{% endwith %}{% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>{% endif %}</span>
+        <b>{{ c.label }}</b>
+        <small>{{ c.n|artikala }}</small>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {# ---------------- Izdvojeno iz ponude (tabovi) ---------------- #}
+  <section class="container-xl hm-sec" data-hm-tabs>
+    <div class="pd-section-head">
+      <div class="d-flex align-items-center gap-3">
+        <span class="pd-section-icon pd-section-icon-light">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg>
+        </span>
+        <h2 class="pd-section-title">Izdvojeno iz ponude</h2>
+      </div>
+      <div class="hm-tabs" role="tablist">
+        <button type="button" class="is-on" role="tab" aria-selected="true" data-tab="novo">Novo</button>
+        {% for section in home_sections %}
+        <button type="button" role="tab" aria-selected="false" data-tab="s{{ forloop.counter }}">{{ section.title }}</button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="hm-panel" data-panel="novo" role="tabpanel">
+      <div class="row g-3">
+        {% for p in recently_added %}
+        <div class="col-6 col-md-4 col-lg-3 col-xl{% if forloop.counter == 5 %} hm-hide-lg{% elif forloop.counter == 6 %} hm-hide-lg hm-hide-xl{% endif %}">
+          {% include "shop/_product_card.html" with product=p badge="Novo" %}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="hm-panel-more"><a href="{% url 'catalog' %}" class="pd-link-accent">Svi proizvodi →</a></div>
+    </div>
+    {% for section in home_sections %}
+    <div class="hm-panel" data-panel="s{{ forloop.counter }}" role="tabpanel" hidden>
+      <div class="row g-3">
+        {% for p in section.products %}
+        <div class="col-6 col-md-4 col-lg-3 col-xl{% if forloop.counter == 5 %} hm-hide-lg{% elif forloop.counter == 6 %} hm-hide-lg hm-hide-xl{% endif %}">
+          {% include "shop/_product_card.html" with product=p %}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="hm-panel-more"><a href="{% url 'catalog' %}?category={{ section.category_param }}" class="pd-link-accent">Svi {{ section.title|lower }} →</a></div>
+    </div>
+    {% endfor %}
+  </section>
+
+  {# ---------------- POS ---------------- #}
+  <section class="pd-pos-banner hm-pos">
+    <div class="container-xl hm-pos-in">
+      <div>
+        <span class="hm-chip hm-chip-light">Za firme i radnje</span>
+        <h2>POS kase i fiskalni sistemi</h2>
+        <p>Isporuka, fiskalizacija, obuka i servis — sve od jednog partnera.</p>
+        <ul class="hm-checks">
+          <li>Fiskalni printeri i kase</li>
+          <li>Instalacija i obuka osoblja</li>
+          <li>Servis i podrška nakon kupovine</li>
+        </ul>
+        <div class="d-flex gap-2 flex-wrap">
+          <a href="{% if pos_category %}{% url 'catalog' %}?category={{ pos_category.slug }}{% else %}{% url 'pos' %}{% endif %}" class="pd-btn pd-btn-light">Pogledaj POS opremu</a>
+          <a href="{% url 'kontakt' %}" class="pd-btn pd-btn-outline-light">Zatraži ponudu</a>
+        </div>
+      </div>
+      <div class="hm-pos-ill"><img src="{% static 'images/ill/hm-pos.svg' %}" alt=""></div>
+    </div>
+  </section>
+
+  {# ---------------- Servis / kontakt ---------------- #}
+  <section class="container-xl hm-sec hm-svc">
+    <a href="{% url 'servis' %}" class="hm-svc-card hm-svc-dark">
+      <span class="pg-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></svg></span>
+      <h3>Servis računara i opreme</h3>
+      <p>Dijagnostika, popravka i nadogradnja. Donesite opremu u radnju.</p>
+      <span class="hm-svc-link">Više o servisu →</span>
+    </a>
+    <a href="{% url 'servis' %}" class="hm-svc-card">
+      <span class="pg-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h12l4-3v14l-4-3H3z"/><circle cx="9" cy="11" r="2.4"/></svg></span>
+      <h3>Video nadzor po mjeri</h3>
+      <p>Izlazak na teren, prijedlog rješenja i ugradnja kamera.</p>
+      <span class="hm-svc-link">Zatraži izlazak →</span>
+    </a>
+    <a href="{% url 'kontakt' %}" class="hm-svc-card">
+      <span class="pg-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span>
+      <h3>037 770-079</h3>
+      <p>Pon–Pet 08–16 · Sub 08–13<br>Mahmuta Zulića 11, Velika Kladuša</p>
+      <span class="hm-svc-link">Kontakt →</span>
+    </a>
+  </section>
+
+  {# ---------------- Blog ---------------- #}
+  {% if blog_posts %}
+  <section class="container-xl hm-sec">
+    <h2 class="pd-section-title mb-4">Blog i savjeti</h2>
+    <div class="row g-3">
+      {% for post in blog_posts %}
+      <div class="col-md-4">
+        <a href="{% url 'blog_detail' post.slug %}" class="pd-blog-card" style="text-decoration:none;color:inherit;">
+          <div class="pd-blog-thumb">
+            {% if post.image %}<img src="{{ post.image.url }}" alt="{{ post.title }}" style="width:100%;height:100%;object-fit:cover;">{% else %}<span>Slika članka</span>{% endif %}
+          </div>
+          <div class="pd-blog-body">
+            <span class="pd-blog-date">{{ post.date }}</span>
+            <h4>{{ post.title }}</h4>
+            <p>{{ post.excerpt }}</p>
+          </div>
         </a>
       </div>
       {% endfor %}
     </div>
   </section>
-
-  <section class="pd-product-section">
-    <div class="container-xl">
-      <div class="pd-section-head">
-        <div class="d-flex align-items-center gap-3">
-          <span class="pd-section-icon pd-section-icon-light">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 16 14"></polyline></svg>
-          </span>
-          <h2 class="pd-section-title">Zadnje dodano</h2>
-        </div>
-        <a href="{% url 'catalog' %}" class="pd-link-accent">Svi proizvodi →</a>
-      </div>
-      <div class="row g-3">
-        {% for p in recently_added %}
-        <div class="col-6 col-md-4 col-lg-3 col-xl{% if forloop.counter == 5 %} pd-hide-lg{% elif forloop.counter == 6 %} pd-hide-lg pd-hide-xl{% endif %}">
-          {% include "shop/_product_card.html" with product=p badge="Novo" %}
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-  </section>
-
-  {% for section in home_sections %}
-  <section class="pd-product-section{% cycle ' pd-product-section-tint' '' %}">
-    <div class="container-xl">
-      <div class="pd-section-head">
-        <div class="d-flex align-items-center gap-3">
-          <span class="pd-section-icon pd-section-icon-light pd-section-icon-cat">
-            {% if section.icon %}{% with p="s"|add:section.title %}{{ section.icon|svg_scope:p }}{% endwith %}{% else %}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"></rect><line x1="2" y1="20" x2="22" y2="20"></line></svg>{% endif %}
-          </span>
-          <h2 class="pd-section-title">{{ section.title }}</h2>
-        </div>
-        <a href="{% url 'catalog' %}?category={{ section.category_param }}" class="pd-link-accent-dark">Svi {{ section.title|lower }} →</a>
-      </div>
-      <div class="row g-3">
-        {% for p in section.products %}
-        <div class="col-6 col-md-4 col-lg-3 col-xl{% if forloop.counter == 5 %} pd-hide-lg{% elif forloop.counter == 6 %} pd-hide-lg pd-hide-xl{% endif %}">
-          {% include "shop/_product_card.html" with product=p %}
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-  </section>
-  {% endfor %}
-
-  <section class="pd-pos-banner">
-    <div class="pd-hero-dots"></div>
-    <div class="container-xl pd-pos-banner-inner">
-      <div>
-        <h2>POS kase i fiskalni sistemi</h2>
-        <p>Kompletna oprema za fiskalizaciju: registar kase, fiskalni printeri, čitači barkoda i ladice za novac — sa instalacijom i obukom osoblja.</p>
-      </div>
-      <a href="{% if pos_category %}{% url 'catalog' %}?category={{ pos_category.slug }}{% else %}{% url 'pos' %}{% endif %}" class="pd-btn pd-btn-light">Pogledaj POS ponudu</a>
-    </div>
-  </section>
-
-  <section class="container-xl py-5">
-  <h2 class="pd-section-title mb-4">Blog i savjeti</h2>
-  <div class="row g-3">
-    {% for post in blog_posts %}
-    <div class="col-md-4">
-      <a href="{% url 'blog_detail' post.slug %}" class="pd-blog-card" style="text-decoration:none;color:inherit;">
-        <div class="pd-blog-thumb">
-          {% if post.image %}
-            <img src="{{ post.image.url }}" alt="{{ post.title }}" style="width:100%;height:100%;object-fit:cover;">
-          {% else %}
-            <span>Slika članka</span>
-          {% endif %}
-        </div>
-        <div class="pd-blog-body">
-          <span class="pd-blog-date">{{ post.date }}</span>
-          <h4>{{ post.title }}</h4>
-          <p>{{ post.excerpt }}</p>
-        </div>
-      </a>
-    </div>
-    {% endfor %}
-  </div>
-</section>
+  {% endif %}
 
 </main>
+
+<script>
+document.querySelectorAll('[data-hm-tabs]').forEach(function (box) {
+  var tabs = box.querySelectorAll('[data-tab]');
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      tabs.forEach(function (x) { var on = x === t; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', on); });
+      box.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.dataset.panel !== t.dataset.tab; });
+    });
+  });
+});
+</script>
 {% endblock %}

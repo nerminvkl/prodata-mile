@@ -19,3 +19,20 @@ def url_replace(context, **kwargs):
             query[key] = value
     encoded = query.urlencode()
     return f"?{encoded}" if encoded else "?"
+
+
+@register.filter
+def artikala(n):
+    """5 → "5 artikala", 2 → "2 artikla", 21 → "21 artikal"."""
+    try:
+        n = int(n)
+    except (TypeError, ValueError):
+        return n
+    n10, n100 = n % 10, n % 100
+    if n10 == 1 and n100 != 11:
+        word = "artikal"
+    elif 2 <= n10 <= 4 and not 12 <= n100 <= 14:
+        word = "artikla"
+    else:
+        word = "artikala"
+    return f"{n} {word}"

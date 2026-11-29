@@ -1,3 +1,4 @@
+from django.db.models import Count, Q
 from django.views.generic import TemplateView
 from shop.models import Category, Product, BlogPost, Partner, HeroSlide
 
@@ -71,15 +72,36 @@ def build_home_sections(limit=6):
     return sections
 
 
+def _find_category(*words):
+    """Prva kategorija (sa artiklima) čiji slug sadrži neku od riječi, a nije dodatak/oprema."""
+    cats = (
+        Category.objects.annotate(n=Count("products", filter=Q(products__is_active=True)))
+        .filter(n__gt=0)
+        .order_by("order", "label")
+    )
+    for w in words:
+        for c in cats:
+            slug = c.slug.lower()
+            if w in slug and not any(x in slug for x in HOME_EXCLUDE_WORDS):
+                return c
+    return None
+
+
 class HomePageView(TemplateView):
     template_name = "pages/home.html"
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["categories"] = Category.objects.all()
+        ctx["categories"] = (
+            Category.objects.annotate(n=Count("products", filter=Q(products__is_active=True)))
+            .filter(n__gt=0)
+            .order_by("order", "label")
+        )
         ctx["recently_added"] = Product.objects.filter(is_active=True)[:6]
         ctx["home_sections"] = build_home_sections()
         ctx["pos_category"] = Category.objects.filter(slug__icontains="pos").order_by("order").first()
+        ctx["laptop_category"] = _find_category("laptop")
+        ctx["video_category"] = _find_category("video", "nadzor", "kamer")
         ctx["blog_posts"] = BlogPost.objects.filter(is_published=True)[:3]
         ctx["partners"] = Partner.objects.all()
         ctx["hero_slides"] = HeroSlide.objects.filter(is_active=True)
