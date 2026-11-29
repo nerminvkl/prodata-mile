@@ -17,6 +17,7 @@ HOME_EXCLUDE_WORDS = [
     "punjac", "kabl", "adapter", "baterij", "olovk", "stilus", "pen",
     "papir", "drzac", "nosac",
     "postolj", "hladnjak", "dijelov", "rezervn",
+    "periferij", "pribor", "memorij", "tastatur", "torbic", "komponent",
 ]
 
 
