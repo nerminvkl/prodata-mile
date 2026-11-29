@@ -96,12 +96,48 @@
     </div>
   </section>
 
+  <style>
+    /* Kategorije: horizontalni scroll na laptopu manjeg ekrana, tabletu i mobitelu */
+    @media (max-width: 991.98px) {
+      .pd-cat-scroll {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        scroll-padding-left: calc(var(--bs-gutter-x) * .5);
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        padding-bottom: 6px;
+        margin-right: calc(-1 * var(--bs-gutter-x, 1.5rem));
+        -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
+                mask-image: linear-gradient(to right, #000 85%, transparent);
+      }
+      .pd-cat-scroll::-webkit-scrollbar { display: none; }
+      .pd-cat-scroll-item {
+        flex: 0 0 auto;
+        width: 150px;
+        scroll-snap-align: start;
+      }
+      .pd-cat-scroll-item:last-child { margin-right: 24px; }
+      .pd-cat-scroll-item .pd-category-tile { height: 100%; padding: 14px 8px; gap: 8px; justify-content: flex-start; }
+      .pd-cat-scroll-item .pd-category-label {
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+        overflow: hidden; line-height: 1.3; min-height: 2.6em;
+      }
+    }
+    @media (max-width: 575.98px) {
+      .pd-cat-scroll-item { width: 112px; }
+      .pd-cat-scroll-item .pd-category-label { font-size: 12px; }
+    }
+  </style>
+
   <section class="container-xl py-5">
     <h2 class="pd-section-title mb-4">Kategorije</h2>
-    <div class="row g-3">
+    <div class="row g-3 pd-cat-scroll">
       {% for c in categories %}
-      <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-        <a href="{% url 'catalog' %}?category={{ c.slug }}" class="pd-category-tile">
+      <div class="col-6 col-md-4 col-lg-3 col-xl-2 pd-cat-scroll-item">
+        <a href="{% url 'catalog' %}?category={{ c.slug }}" class="pd-category-tile" title="{{ c.label }}">
           <span class="pd-category-icon">{{ c.icon_svg|safe }}</span>
           <span class="pd-category-label">{{ c.label }}</span>
         </a>
