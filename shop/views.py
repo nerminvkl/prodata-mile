@@ -100,8 +100,20 @@ def catalog(request):
     return render(request, "shop/catalog.html", context)
 
 def product_detail(request, slug):
-    product = get_object_or_404(Product, slug=slug, is_active=True)
-    return render(request, "shop/product_detail.html", {"product": product, "og": _product_og(product)})
+    product = get_object_or_404(Product.objects.select_related("category"), slug=slug, is_active=True)
+    related = []
+    if product.category_id:
+        related = (
+            Product.objects.filter(is_active=True, category_id=product.category_id)
+            .exclude(pk=product.pk)
+            .select_related("category")
+            .order_by("-created_at")[:6]
+        )
+    return render(request, "shop/product_detail.html", {
+        "product": product,
+        "og": _product_og(product),
+        "related": related,
+    })
 
 
 def _product_og(product):
@@ -218,7 +230,11 @@ def cart(request):
 
 def add_to_cart(request, pk):
     cart = request.session.get('cart', {})
-    cart[str(pk)] = cart.get(str(pk), 0) + 1
+    try:
+        qty = max(1, min(int(request.GET.get('qty', 1)), 99))
+    except (TypeError, ValueError):
+        qty = 1
+    cart[str(pk)] = cart.get(str(pk), 0) + qty
     request.session['cart'] = cart
     if request.GET.get('from') == 'cart':
         return redirect('cart')

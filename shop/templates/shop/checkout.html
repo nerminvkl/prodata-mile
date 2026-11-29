@@ -1,61 +1,102 @@
 {% extends "_base.html" %}
-{% block title %}Narudžba — ProData{% endblock %}
+{% load static %}
+{% block title %}Podaci za dostavu — ProData d.o.o.{% endblock %}
 {% block content %}
-<main class="container-xl py-5">
-  <div class="row g-5">
-    <div class="col-lg-7">
-      <h1 class="pd-page-title">Podaci za dostavu</h1>
-      <form method="post">
-        {% csrf_token %}
-        <div class="row g-3">
-          <div class="col-6">
-            <label class="form-label">Ime *</label>
-            <input type="text" name="ime" class="form-control" required>
-          </div>
-          <div class="col-6">
-            <label class="form-label">Prezime *</label>
-            <input type="text" name="prezime" class="form-control" required>
-          </div>
-          <div class="col-6">
-            <label class="form-label">Telefon *</label>
-            <input type="text" name="telefon" class="form-control" required>
-          </div>
-          <div class="col-6">
-            <label class="form-label">Email</label>
-            <input type="email" name="email" class="form-control">
-          </div>
-          <div class="col-12">
-            <label class="form-label">Adresa dostave *</label>
-            <textarea name="adresa" class="form-control" rows="2" required></textarea>
-          </div>
-          <div class="col-12">
-            <label class="form-label">Napomena</label>
-            <textarea name="napomena" class="form-control" rows="2"></textarea>
-          </div>
-          <div class="col-12 mt-2">
-            <button type="submit" class="pd-btn pd-btn-accent pd-btn-block" style="font-size:16px;padding:16px;">
-              Potvrdi narudžbu — {{ ukupno }} KM
-            </button>
-          </div>
-        </div>
-      </form>
-    </div>
-    <div class="col-lg-5">
-      <h5 style="font-weight:700;margin-bottom:16px;">Pregled narudžbe</h5>
-      <div class="pd-cart-list">
-        {% for item in items %}
-        <div class="pd-cart-row">
-          <span>{{ item.product.name }} × {{ item.kolicina }}</span>
-          <span style="font-weight:600;">{{ item.subtotal }} KM</span>
-        </div>
-        {% endfor %}
-        <div class="pd-cart-row" style="font-weight:700;font-size:16px;">
-          <span>Ukupno</span>
-          <span>{{ ukupno }} KM</span>
-        </div>
-      </div>
-      <p style="font-size:13px;color:var(--pd-muted);margin-top:12px;">Plaćanje pouzećem pri preuzimanju.</p>
-    </div>
+<section class="cx-head">
+  <div class="container-xl">
+    <nav class="cx-crumbs" aria-label="Putanja"><a href="{% url 'home' %}">Početna</a><span>/</span><a href="{% url 'cart' %}">Korpa</a><span>/</span><b>Podaci za dostavu</b></nav>
+    <h1 class="cx-title">Podaci za dostavu</h1>
+    <p class="cx-sub">Još samo korak — unesite podatke i potvrdite narudžbu.</p>
   </div>
+</section>
+
+<main class="container-xl ct-main">
+  <ol class="ct-steps" aria-label="Koraci narudžbe">
+    <li class="is-done"><span>✓</span><a href="{% url 'cart' %}">Korpa</a></li>
+    <li class="is-active"><span>2</span>Podaci za dostavu</li>
+    <li><span>3</span>Potvrda</li>
+  </ol>
+
+  <form method="post" class="row g-4" id="co-form">
+    {% csrf_token %}
+    <div class="col-lg-7 col-xl-8">
+      <div class="pg-card">
+        <h2 class="pg-card-title"><span class="nx-eq" aria-hidden="true"><i></i><i></i><i></i></span>Kontakt podaci</h2>
+        <p class="pg-card-lead">Nazvaćemo vas da potvrdimo narudžbu i dogovorimo dostavu.</p>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="pg-label" for="co-ime">Ime <span class="co-req">*</span></label>
+            <input id="co-ime" type="text" name="ime" class="pg-input" autocomplete="given-name" placeholder="npr. Amir" required>
+          </div>
+          <div class="col-sm-6">
+            <label class="pg-label" for="co-prezime">Prezime <span class="co-req">*</span></label>
+            <input id="co-prezime" type="text" name="prezime" class="pg-input" autocomplete="family-name" placeholder="npr. Hodžić" required>
+          </div>
+          <div class="col-sm-6">
+            <label class="pg-label" for="co-tel">Telefon <span class="co-req">*</span></label>
+            <input id="co-tel" type="tel" name="telefon" class="pg-input" autocomplete="tel" inputmode="tel" placeholder="06x xxx xxx" required>
+          </div>
+          <div class="col-sm-6">
+            <label class="pg-label" for="co-email">Email <span class="co-opt">(nije obavezno)</span></label>
+            <input id="co-email" type="email" name="email" class="pg-input" autocomplete="email" placeholder="za potvrdu narudžbe na email">
+          </div>
+        </div>
+
+        <h2 class="pg-card-title co-sec"><span class="nx-eq" aria-hidden="true"><i></i><i></i><i></i></span>Dostava</h2>
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="pg-label" for="co-adresa">Adresa dostave <span class="co-req">*</span></label>
+            <textarea id="co-adresa" name="adresa" class="pg-input" rows="2" autocomplete="street-address" placeholder="Ulica i broj, mjesto, poštanski broj" required></textarea>
+          </div>
+          <div class="col-12">
+            <label class="pg-label" for="co-napomena">Napomena <span class="co-opt">(nije obavezno)</span></label>
+            <textarea id="co-napomena" name="napomena" class="pg-input" rows="3" placeholder="npr. najbolje vrijeme za poziv, preuzimanje u radnji…"></textarea>
+          </div>
+        </div>
+
+        <h2 class="pg-card-title co-sec"><span class="nx-eq" aria-hidden="true"><i></i><i></i><i></i></span>Plaćanje</h2>
+        <div class="co-pay">
+          <span class="co-pay-dot" aria-hidden="true"></span>
+          <span class="co-pay-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg></span>
+          <div><b>Plaćanje pouzećem</b><small>Plaćate gotovinom pri preuzimanju robe.</small></div>
+        </div>
+
+        <button type="submit" class="ct-order co-submit">Potvrdi narudžbu · {{ ukupno|floatformat:2 }} KM <span aria-hidden="true">→</span></button>
+        <p class="co-note">Klikom na „Potvrdi narudžbu” šaljete narudžbu. Plaćate tek pri preuzimanju.</p>
+      </div>
+      <a href="{% url 'cart' %}" class="ct-back">← Nazad u korpu</a>
+    </div>
+
+    <div class="col-lg-5 col-xl-4">
+      <aside class="ct-summary">
+        <h2 class="ct-summary-title"><span class="nx-eq" aria-hidden="true"><i></i><i></i><i></i></span>Pregled narudžbe</h2>
+        <ul class="co-items">
+          {% for item in items %}
+          <li>
+            <span class="co-thumb">
+              {% if item.product.image %}
+              <img src="{{ item.product.image.url }}" alt="" onerror="this.onerror=null;this.src='{% static 'images/nema-slike.svg' %}'">
+              {% else %}
+              <img src="{% static 'images/nema-slike.svg' %}" alt="">
+              {% endif %}
+              <em>{{ item.kolicina }}</em>
+            </span>
+            <span class="co-name">{{ item.product.name }}<small>{{ item.cijena|floatformat:2 }} KM × {{ item.kolicina }}</small></span>
+            <span class="co-sub">{{ item.subtotal|floatformat:2 }} KM</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="ct-line"><span>Artikli</span><span>{{ ukupno|floatformat:2 }} KM</span></div>
+        <div class="ct-line"><span>Dostava</span><span class="ct-muted">po dogovoru</span></div>
+        <div class="ct-line"><span>Plaćanje</span><span class="ct-muted">pouzećem</span></div>
+        <div class="ct-total"><span>Ukupno</span><span>{{ ukupno|floatformat:2 }} KM</span></div>
+        <ul class="ct-trust">
+          <li><span class="ct-trust-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"></path><polyline points="8.5 12 11 14.5 15.5 10"></polyline></svg></span>Garancija na svu opremu</li>
+          <li><span class="ct-trust-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"></path></svg></span>Pozvaćemo vas radi potvrde</li>
+          <li><span class="ct-trust-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L4 20.5l1.5-4.6A8.4 8.4 0 1 1 21 11.5z"></path><path d="M9 10h6M9 13.5h4"></path></svg></span>Pitanja? <a href="viber://chat?number=%2B38761231363">Viber 061 231-363</a></li>
+        </ul>
+      </aside>
+    </div>
+  </form>
 </main>
 {% endblock %}
