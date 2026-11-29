@@ -98,11 +98,12 @@
 
   <style>
     .pd-cat-section { padding-top: 40px; padding-bottom: 8px; }
-    .pd-cat-section + .pd-product-section { padding-top: 32px; }
+    .pd-cat-section + .pd-product-section { padding-top: 44px; }
+    .pd-section-icon-cat svg { width: 18px; height: 18px; display: block; }
     @media (max-width: 991.98px) {
       .pd-cat-section { padding-top: 28px; padding-bottom: 4px; }
       .pd-product-section { padding: 36px 0; }
-      .pd-cat-section + .pd-product-section { padding-top: 20px; }
+      .pd-cat-section + .pd-product-section { padding-top: 30px; }
     }
     /* Kategorije: horizontalni scroll na laptopu manjeg ekrana, tabletu i mobitelu */
     @media (max-width: 991.98px) {
@@ -179,8 +180,8 @@
     <div class="container-xl">
       <div class="pd-section-head">
         <div class="d-flex align-items-center gap-3">
-          <span class="pd-section-icon pd-section-icon-accent">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"></rect><line x1="2" y1="20" x2="22" y2="20"></line></svg>
+          <span class="pd-section-icon pd-section-icon-accent pd-section-icon-cat">
+            {% if section.icon %}{{ section.icon|safe }}{% else %}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"></rect><line x1="2" y1="20" x2="22" y2="20"></line></svg>{% endif %}
           </span>
           <h2 class="pd-section-title">{{ section.title }}</h2>
         </div>

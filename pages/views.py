@@ -43,7 +43,7 @@ def _section_categories():
 def build_home_sections(limit=5):
     sections = []
     cats_by_section = _section_categories()
-    for title, _, _ in HOME_SECTIONS:
+    for title, keywords, _ in HOME_SECTIONS:
         cats = cats_by_section[title]
         if not cats:
             continue
@@ -53,10 +53,20 @@ def build_home_sections(limit=5):
             .order_by("-created_at")[:limit]
         )
         if products:
+            # Ikona od glavne kategorije sekcije: prednost ima kategorija koja odgovara
+            # prvoj ključnoj riječi (npr. "printer" prije "toner"), pa ona čiji slug
+            # počinje tom riječju, pa najkraći slug.
+            def icon_rank(c):
+                idx = next((i for i, kw in enumerate(keywords) if kw in c.slug), len(keywords))
+                starts = c.slug.startswith(keywords[idx]) if idx < len(keywords) else False
+                return (idx, not starts, len(c.slug), c.order)
+
+            cats_with_icon = sorted((c for c in cats if c.icon_svg.strip()), key=icon_rank)
             sections.append({
                 "title": title,
                 "products": products,
                 "category_param": ",".join(c.slug for c in cats),
+                "icon": cats_with_icon[0].icon_svg if cats_with_icon else "",
             })
     return sections
 
