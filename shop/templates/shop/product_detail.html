@@ -1,6 +1,15 @@
 {% extends "_base.html" %}
 {% load static %}
 {% block title %}{{ product.name }} — ProData d.o.o.{% endblock %}
+{% block meta_description %}{{ og.description }}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_url %}{{ og.url }}{% endblock %}
+{% block og_title %}{{ og.title }}{% endblock %}
+{% block og_description %}{{ og.description }}{% endblock %}
+{% block og_image %}{{ og.image }}{% endblock %}
+{% block og_image_size %}<meta property="og:image:alt" content="{{ og.title }}">{% endblock %}
+{% block og_extra %}<meta property="product:price:amount" content="{{ og.price }}">
+  <meta property="product:price:currency" content="BAM">{% endblock %}
 
 {% block content %}
 <main class="container-xl py-5">

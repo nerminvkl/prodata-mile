@@ -60,7 +60,40 @@ def catalog(request):
 
 def product_detail(request, slug):
     product = get_object_or_404(Product, slug=slug, is_active=True)
-    return render(request, "shop/product_detail.html", {"product": product})
+    return render(request, "shop/product_detail.html", {"product": product, "og": _product_og(product)})
+
+
+def _product_og(product):
+    """Open Graph podaci za dijeljenje proizvoda na Facebooku/Viberu/WhatsAppu."""
+    from django.utils.html import strip_tags
+    from django.utils.text import Truncator
+
+    base = getattr(settings, "SITE_BASE_URL", "https://www.prodata.ba").rstrip("/")
+    image = ""
+    if product.image:
+        try:
+            if product.image.storage.exists(product.image.name):
+                image = base + product.image.url
+        except Exception:
+            pass
+    if not image:
+        image = base + static("images/heroslika.jpg")
+
+    price = product.sale_price if product.is_on_sale else product.price
+    text = " ".join(strip_tags(product.description or "").split())
+    if text:
+        description = Truncator(text).chars(180)
+    else:
+        description = f"{product.name}"
+    description = f"{price} KM · {description}"
+
+    return {
+        "title": product.name,
+        "description": description,
+        "image": image,
+        "url": base + product.get_absolute_url() if hasattr(product, "get_absolute_url") else f"{base}/katalog/{product.slug}/",
+        "price": price,
+    }
 
 def pos(request):
     products = Product.objects.filter(is_active=True, category__slug="pos-kase")

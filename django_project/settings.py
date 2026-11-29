@@ -299,3 +299,6 @@ TURNSTILE_SECRET_KEY = os.environ.get("TURNSTILE_SECRET_KEY", "")
 
 # Kome ide mail o novoj narudžbi (zarezom odvojeno u env varijabli ORDER_NOTIFY_EMAILS)
 ORDER_NOTIFY_EMAILS = os.environ.get("ORDER_NOTIFY_EMAILS", "prodata.d.o.o@gmail.com").split(",")
+
+# Apsolutna adresa sajta (za Facebook/Open Graph linkove i slike)
+SITE_BASE_URL = os.environ.get("SITE_BASE_URL", "https://www.prodata.ba")
