@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" role="img" aria-label="Nema slike">
+  <rect width="800" height="800" fill="#f6f7f8"/>
+  <g fill="none" stroke="#cfd3d9" stroke-width="16" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="250" y="270" width="300" height="220" rx="24"/>
+    <circle cx="400" cy="380" r="62"/>
+    <path d="M330 270l24-40h92l24 40"/>
+  </g>
+  <text x="400" y="570" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="40" fill="#6b7280">Nema slike</text>
+</svg>
