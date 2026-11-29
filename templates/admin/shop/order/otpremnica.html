@@ -1,0 +1,36 @@
+{% load static %}<!doctype html>
+<html lang="bs"><head><meta charset="utf-8"><title>Otpremnica #{{ order.pk }} — ProData d.o.o.</title>
+<style>
+*{box-sizing:border-box}body{font-family:Inter,Arial,sans-serif;color:#101a2b;margin:0;padding:32px;font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1a7ff5;padding-bottom:16px;margin-bottom:22px}
+.top img{height:40px}.co{text-align:right;font-size:12.5px;color:#4a5568;line-height:1.5}
+h1{font-size:22px;margin:0 0 4px}.mut{color:#6d7688}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:18px 0 24px}
+.box{border:1px solid #e3e8ef;border-radius:10px;padding:14px}.box h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#6d7688}
+table{width:100%;border-collapse:collapse}th,td{padding:9px 10px;border-bottom:1px solid #e3e8ef;text-align:left}th{background:#f6f8fb;font-size:12px;color:#6d7688}
+.r{text-align:right}.tot td{font-weight:700;font-size:16px;border-bottom:0}
+.sign{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-top:70px}.sign div{border-top:1px solid #101a2b;padding-top:6px;text-align:center;font-size:12.5px}
+.noprint{margin-bottom:20px}.noprint button{background:#1a7ff5;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer}
+@media print{.noprint{display:none}body{padding:0}}
+</style></head>
+<body>
+<div class="noprint"><button onclick="window.print()">Štampaj</button></div>
+<div class="top">
+  <div><img src="{% static 'images/prodatalogonovi.png' %}" alt="ProData"></div>
+  <div class="co"><b>ProData d.o.o.</b><br>Mahmuta Zulića 11, 77 230 Velika Kladuša<br>Tel: 037 770-079 · 061 231-363<br>prodatadoo@gmail.com</div>
+</div>
+<h1>Otpremnica uz narudžbu #{{ order.pk }}</h1>
+<div class="mut">Datum narudžbe: {{ order.created_at|date:"d.m.Y. H:i" }} · Status: {{ order.get_status_display }}</div>
+<div class="grid">
+  <div class="box"><h3>Kupac</h3><b>{{ order.ime }} {{ order.prezime }}</b><br>Tel: {{ order.telefon }}{% if order.email %}<br>{{ order.email }}{% endif %}</div>
+  <div class="box"><h3>Adresa dostave</h3>{{ order.adresa|linebreaksbr }}{% if order.napomena %}<br><span class="mut">Napomena: {{ order.napomena }}</span>{% endif %}</div>
+</div>
+<table>
+  <thead><tr><th>#</th><th>Artikal</th><th class="r">Kol.</th><th class="r">Cijena</th><th class="r">Ukupno</th></tr></thead>
+  <tbody>
+  {% for s in stavke %}<tr><td>{{ forloop.counter }}</td><td>{{ s.naziv }}</td><td class="r">{{ s.kolicina }}</td><td class="r">{{ s.cijena }} KM</td><td class="r">{{ s.ukupno }} KM</td></tr>{% endfor %}
+  <tr class="tot"><td colspan="4" class="r">Ukupno za naplatu (pouzećem):</td><td class="r">{{ ukupno }} KM</td></tr>
+  </tbody>
+</table>
+<div class="sign"><div>Robu izdao</div><div>Robu primio</div></div>
+</body></html>

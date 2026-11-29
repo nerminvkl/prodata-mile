@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "unfold",
     "unfold.contrib.filters",
     "unfold.contrib.forms",
+    "unfold.contrib.import_export",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -58,6 +59,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "shop.middleware.AdminLanguageMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "allauth.account.middleware.AccountMiddleware",
@@ -155,7 +157,7 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = "en-us"
 
 # https://docs.djangoproject.com/en/dev/ref/settings/#time-zone
-TIME_ZONE = "UTC"
+TIME_ZONE = "Europe/Sarajevo"
 
 # https://docs.djangoproject.com/en/dev/ref/settings/#std:setting-USE_I18N
 USE_I18N = True
@@ -252,23 +254,96 @@ EMAIL_TIMEOUT = 15  # sekundi – narudžba ne čeka beskonačno ako SMTP ne odg
 
 from django.utils.translation import gettext_lazy as _
 
+from django.templatetags.static import static  # noqa: E402
+from django.urls import reverse_lazy  # noqa: E402
+
 UNFOLD = {
     "SITE_TITLE": "ProData Admin",
     "SITE_HEADER": "ProData d.o.o.",
     "SITE_SUBHEADER": "Administracija",
     "SITE_URL": "/",
-    "SITE_ICON": lambda request: "/static/images/logopd.png",
-    "SITE_LOGO": lambda request: "/static/images/logopd.png",
-    "SITE_BRAND": "ProData d.o.o.",
+    "SITE_ICON": lambda request: static("images/logopd.png"),
+    "SITE_LOGO": lambda request: static("images/prodatalogonovi.png"),
     "SITE_SYMBOL": "storefront",
     "ENVIRONMENT": "shop.notifications.environment_callback",
     "ENVIRONMENT_TITLE_PREFIX": "shop.notifications.environment_title_prefix",
-    "SCRIPTS": [lambda request: "/static/js/admin-orders.js"],
+    "DASHBOARD_CALLBACK": "shop.dashboard.dashboard_callback",
+    "STYLES": [lambda request: static("css/admin-pd.css")],
+    "SCRIPTS": [lambda request: static("js/admin-orders.js")],
     "SHOW_HISTORY": True,
     "SHOW_VIEW_ON_SITE": True,
     "LOGIN": {
-        "image": lambda request: "/static/images/milepocetna.jpg",
+        "image": lambda request: static("images/milepocetna.jpg"),
         "redirect_after": "/admin/",
+    },
+    # Plava boja ProDate (umjesto ljubičaste)
+    "COLORS": {
+        "primary": {
+            "50": "#eef6ff",
+            "100": "#d9eaff",
+            "200": "#bcdbff",
+            "300": "#8ec4ff",
+            "400": "#59a3ff",
+            "500": "#1a7ff5",
+            "600": "#0f6ee0",
+            "700": "#0f5ec2",
+            "800": "#134d99",
+            "900": "#16427a",
+            "950": "#0b2547",
+        },
+    },
+    "SIDEBAR": {
+        "show_search": False,
+        "show_all_applications": False,
+        "navigation": [
+            {
+                "title": "Pregled",
+                "items": [
+                    {"title": "Kontrolna tabla", "icon": "dashboard", "link": reverse_lazy("admin:index")},
+                ],
+            },
+            {
+                "title": "Prodaja",
+                "items": [
+                    {
+                        "title": "Narudžbe",
+                        "icon": "shopping_cart",
+                        "link": reverse_lazy("admin:shop_order_changelist"),
+                        "badge": "shop.notifications.new_orders_badge",
+                    },
+                    {"title": "Proizvodi", "icon": "inventory_2", "link": reverse_lazy("admin:shop_product_changelist")},
+                    {"title": "Kategorije", "icon": "category", "link": reverse_lazy("admin:shop_category_changelist")},
+                ],
+            },
+            {
+                "title": "Sadržaj sajta",
+                "items": [
+                    {"title": "Uvodni dio (hero)", "icon": "wallpaper", "link": reverse_lazy("admin:shop_heroslide_changelist")},
+                    {"title": "Vijesti / blog", "icon": "article", "link": reverse_lazy("admin:shop_blogpost_changelist")},
+                    {"title": "Partneri", "icon": "handshake", "link": reverse_lazy("admin:shop_partner_changelist")},
+                ],
+            },
+            {
+                "title": "UE integracija",
+                "items": [
+                    {"title": "UE artikli", "icon": "list_alt", "link": reverse_lazy("admin:ue_b2b_ueproduct_changelist")},
+                    {"title": "Mapiranje kategorija", "icon": "link", "link": reverse_lazy("admin:ue_b2b_uecategorymap_changelist")},
+                    {"title": "Sinhronizacije", "icon": "sync", "link": reverse_lazy("admin:ue_b2b_uesynclog_changelist")},
+                ],
+            },
+            {
+                "title": "Podešavanja",
+                "items": [
+                    {
+                        "title": "Korisnici",
+                        "icon": "group",
+                        "link": reverse_lazy("admin:accounts_customuser_changelist"),
+                        "permission": lambda request: request.user.is_superuser,
+                    },
+                    {"title": "Otvori sajt", "icon": "open_in_new", "link": "/", "active": lambda request: False},
+                ],
+            },
+        ],
     },
 }
 

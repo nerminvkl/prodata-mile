@@ -3,10 +3,10 @@ from django.utils.text import slugify
 
 
 class Category(models.Model):
-    label = models.CharField(max_length=100)
-    slug = models.SlugField(unique=True)
-    icon_svg = models.TextField(blank=True)
-    order = models.PositiveIntegerField(default=0)
+    label = models.CharField("Naziv", max_length=100)
+    slug = models.SlugField("URL (slug)", unique=True)
+    icon_svg = models.TextField("Ikona (SVG kod)", blank=True)
+    order = models.PositiveIntegerField("Redoslijed", default=0)
 
     class Meta:
         ordering = ["order"]
@@ -23,18 +23,18 @@ class Category(models.Model):
 
 
 class Product(models.Model):
-    category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, related_name="products")
-    name = models.CharField(max_length=200)
-    slug = models.SlugField(unique=True, max_length=200)
-    brand = models.CharField(max_length=100, blank=True)
-    description = models.TextField(blank=True)
-    price = models.DecimalField(max_digits=10, decimal_places=2)
-    sale_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    image = models.ImageField(upload_to="products/", blank=True)
-    is_featured = models.BooleanField(default=False)
-    is_active = models.BooleanField(default=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, related_name="products", verbose_name="Kategorija")
+    name = models.CharField("Naziv", max_length=200)
+    slug = models.SlugField("URL (slug)", unique=True, max_length=200)
+    brand = models.CharField("Brend", max_length=100, blank=True)
+    description = models.TextField("Opis", blank=True)
+    price = models.DecimalField("Cijena (KM)", max_digits=10, decimal_places=2)
+    sale_price = models.DecimalField("Akcijska cijena (KM)", max_digits=10, decimal_places=2, null=True, blank=True)
+    image = models.ImageField("Slika", upload_to="products/", blank=True)
+    is_featured = models.BooleanField("Izdvojeno", default=False)
+    is_active = models.BooleanField("Aktivan", default=True)
+    created_at = models.DateTimeField("Dodano", auto_now_add=True)
+    updated_at = models.DateTimeField("Izmijenjeno", auto_now=True)
 
     class Meta:
         ordering = ["-created_at"]
@@ -61,13 +61,13 @@ class Product(models.Model):
 
 
 class BlogPost(models.Model):
-    title = models.CharField(max_length=200)
-    slug = models.SlugField(unique=True)
-    excerpt = models.TextField(max_length=300)
-    content = models.TextField()
-    image = models.ImageField(upload_to="blog/", blank=True)
-    date = models.DateField(auto_now_add=True)
-    is_published = models.BooleanField(default=True)
+    title = models.CharField("Naslov", max_length=200)
+    slug = models.SlugField("URL (slug)", unique=True)
+    excerpt = models.TextField("Kratki opis", max_length=300)
+    content = models.TextField("Tekst")
+    image = models.ImageField("Slika", upload_to="blog/", blank=True)
+    date = models.DateField("Datum", auto_now_add=True)
+    is_published = models.BooleanField("Objavljeno", default=True)
 
     class Meta:
         ordering = ["-date"]
@@ -84,10 +84,10 @@ class BlogPost(models.Model):
 
 
 class Partner(models.Model):
-    name = models.CharField(max_length=100)
-    logo = models.ImageField(upload_to="partners/")
-    url = models.URLField(blank=True)
-    order = models.PositiveIntegerField(default=0)
+    name = models.CharField("Naziv", max_length=100)
+    logo = models.ImageField("Logo", upload_to="partners/")
+    url = models.URLField("Web stranica", blank=True)
+    order = models.PositiveIntegerField("Redoslijed", default=0)
 
     class Meta:
         ordering = ["order"]
@@ -99,16 +99,16 @@ class Partner(models.Model):
 
 
 class HeroSlide(models.Model):
-    title = models.CharField(max_length=200)
-    subtitle = models.CharField(max_length=100, blank=True)
-    description = models.TextField(blank=True)
-    image = models.ImageField(upload_to="hero/", blank=True)
-    btn_primary_text = models.CharField(max_length=50, blank=True)
-    btn_primary_url = models.CharField(max_length=200, blank=True)
-    btn_secondary_text = models.CharField(max_length=50, blank=True)
-    btn_secondary_url = models.CharField(max_length=200, blank=True)
-    is_active = models.BooleanField(default=True)
-    order = models.PositiveIntegerField(default=0)
+    title = models.CharField("Naslov", max_length=200)
+    subtitle = models.CharField("Oznaka iznad naslova", max_length=100, blank=True)
+    description = models.TextField("Opis", blank=True)
+    image = models.ImageField("Slika", upload_to="hero/", blank=True)
+    btn_primary_text = models.CharField("Glavno dugme — tekst", max_length=50, blank=True)
+    btn_primary_url = models.CharField("Glavno dugme — link", max_length=200, blank=True)
+    btn_secondary_text = models.CharField("Drugo dugme — tekst", max_length=50, blank=True)
+    btn_secondary_url = models.CharField("Drugo dugme — link", max_length=200, blank=True)
+    is_active = models.BooleanField("Aktivan", default=True)
+    order = models.PositiveIntegerField("Redoslijed", default=0)
 
     class Meta:
         ordering = ["order"]
@@ -127,14 +127,14 @@ class Order(models.Model):
         ('isporucena', 'Isporučena'),
         ('otkazana', 'Otkazana'),
     ]
-    ime = models.CharField(max_length=100)
-    prezime = models.CharField(max_length=100)
-    telefon = models.CharField(max_length=30)
-    email = models.EmailField(blank=True)
-    adresa = models.TextField()
-    napomena = models.TextField(blank=True)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='nova')
-    created_at = models.DateTimeField(auto_now_add=True)
+    ime = models.CharField("Ime", max_length=100)
+    prezime = models.CharField("Prezime", max_length=100)
+    telefon = models.CharField("Telefon", max_length=30)
+    email = models.EmailField("Email", blank=True)
+    adresa = models.TextField("Adresa dostave")
+    napomena = models.TextField("Napomena", blank=True)
+    status = models.CharField("Status", max_length=20, choices=STATUS_CHOICES, default='nova')
+    created_at = models.DateTimeField("Kreirano", auto_now_add=True)
 
     class Meta:
         verbose_name = "Narudžba"
@@ -149,10 +149,10 @@ class Order(models.Model):
 
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='stavke')
-    product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True)
-    naziv = models.CharField(max_length=200)
-    cijena = models.DecimalField(max_digits=10, decimal_places=2)
-    kolicina = models.PositiveIntegerField(default=1)
+    product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, verbose_name="Proizvod")
+    naziv = models.CharField("Naziv", max_length=200)
+    cijena = models.DecimalField("Cijena", max_digits=10, decimal_places=2)
+    kolicina = models.PositiveIntegerField("Količina", default=1)
 
     class Meta:
         verbose_name = "Stavka narudžbe"

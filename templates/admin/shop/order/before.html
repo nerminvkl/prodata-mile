@@ -1,0 +1,33 @@
+{# Ovaj dio je unutar glavne forme — dugmad koriste formaction (bez ugniježđenih formi) #}
+{% if original %}
+<div class="pd-order-head">
+  <div class="pd-order-steps">
+    {% if pd_cancelled %}
+      <div class="pd-cancelled"><span class="material-symbols-outlined">block</span> Narudžba je otkazana</div>
+      <button type="submit" formaction="{{ pd_restore_url }}" formmethod="post" formnovalidate class="pd-btn">Vrati u „Nova”</button>
+    {% else %}
+      {% for s in pd_steps %}
+        {% if not forloop.first %}<span class="pd-ln{% if s.state != 'todo' %} is-done{% endif %}"></span>{% endif %}
+        <span class="pd-st is-{{ s.state }}"><i>{% if s.state == 'done' %}✓{% else %}{{ s.n }}{% endif %}</i>{{ s.label }}</span>
+      {% endfor %}
+      {% if pd_next_url %}
+      <button type="submit" formaction="{{ pd_next_url }}" formmethod="post" formnovalidate class="pd-btn pd-btn-p pd-next">{{ pd_next_label }} →</button>
+      {% endif %}
+    {% endif %}
+  </div>
+  <div class="pd-order-tools">
+    <span class="pd-muted"><span class="material-symbols-outlined">mail</span> Kupac dobija email pri svakoj promjeni statusa{% if not original.email %} (ova narudžba nema email){% endif %}.</span>
+    <span class="pd-order-btns">
+      <a href="tel:{{ pd_tel }}" class="pd-chip"><span class="material-symbols-outlined">call</span>Pozovi</a>
+      <a href="viber://chat?number={{ pd_viber }}" class="pd-chip pd-chip-v"><span class="material-symbols-outlined">chat</span>Viber</a>
+      <a href="https://www.google.com/maps/search/?api=1&query={{ original.adresa|urlencode }}" target="_blank" rel="noopener" class="pd-chip"><span class="material-symbols-outlined">location_on</span>Mapa</a>
+      {% if original.email %}<a href="mailto:{{ original.email }}" class="pd-chip"><span class="material-symbols-outlined">mail</span>Email</a>{% endif %}
+      <a href="{{ pd_print_url }}" target="_blank" class="pd-chip"><span class="material-symbols-outlined">print</span>Otpremnica</a>
+      {% if not pd_cancelled %}
+      <button type="submit" formaction="{{ pd_cancel_url }}" formmethod="post" formnovalidate class="pd-chip pd-chip-r" onclick="return confirm('Otkazati narudžbu #{{ original.pk }}?');"><span class="material-symbols-outlined">close</span>Otkaži</button>
+      {% endif %}
+    </span>
+  </div>
+  <div class="pd-order-total">Ukupno za naplatu (pouzećem): <b>{{ pd_total }} KM</b></div>
+</div>
+{% endif %}

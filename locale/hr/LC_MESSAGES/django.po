@@ -1,0 +1,355 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: hr\n"
+
+# Bosanski prijevodi za admin (Unfold + Django admin). Nakon izmjene: python manage.py compilemessages
+
+msgid "Save"
+msgstr "Sačuvaj"
+
+msgid "Save and add another"
+msgstr "Sačuvaj i dodaj novi"
+
+msgid "Save and continue editing"
+msgstr "Sačuvaj i nastavi uređivanje"
+
+msgid "Save as new"
+msgstr "Sačuvaj kao novi"
+
+msgid "Save and view"
+msgstr "Sačuvaj i pogledaj"
+
+msgid "Site administration"
+msgstr "Administracija"
+
+msgid "Django site admin"
+msgstr "ProData admin"
+
+msgid "View site"
+msgstr "Otvori sajt"
+
+msgid "Log out"
+msgstr "Odjava"
+
+msgid "Log in"
+msgstr "Prijava"
+
+msgid "Delete"
+msgstr "Obriši"
+
+msgid "Yes, I’m sure"
+msgstr "Da, siguran sam"
+
+msgid "No, take me back"
+msgstr "Ne, vrati me nazad"
+
+msgid "History"
+msgstr "Historija"
+
+msgid "Home"
+msgstr "Početna"
+
+msgid "Recent actions"
+msgstr "Zadnje aktivnosti"
+
+msgid "Change password"
+msgstr "Promijeni lozinku"
+
+msgid "Select %s to change"
+msgstr "Izaberite: %s"
+
+msgid "Add %(name)s"
+msgstr "Dodaj: %(name)s"
+
+msgid "Change %s"
+msgstr "Uredi: %s"
+
+msgid "Add %s"
+msgstr "Dodaj: %s"
+
+msgid "Type to search"
+msgstr "Pretraga…"
+
+msgid "Filters"
+msgstr "Filteri"
+
+msgid "Apply Filters"
+msgstr "Primijeni filtere"
+
+msgid "Reset filters"
+msgstr "Poništi filtere"
+
+msgid "Clear all filters"
+msgstr "Poništi sve filtere"
+
+msgid "Toggle filter"
+msgstr "Filteri"
+
+msgid "Toggle sidebar"
+msgstr "Meni"
+
+msgid "Clear selection"
+msgstr "Poništi izbor"
+
+msgid "Run"
+msgstr "Pokreni"
+
+msgid "Run the selected action"
+msgstr "Pokreni izabranu akciju"
+
+msgid "Select action"
+msgstr "Izaberi akciju"
+
+msgid "Select action to run"
+msgstr "Izaberi akciju"
+
+msgid "Show counts"
+msgstr "Prikaži brojeve"
+
+msgid "Hide counts"
+msgstr "Sakrij brojeve"
+
+msgid "No results found"
+msgstr "Nema rezultata"
+
+msgid "This page yielded into no results. Create a new item or reset your filters."
+msgstr "Nema rezultata. Dodajte novi zapis ili poništite filtere."
+
+msgid "Nothing matched your search"
+msgstr "Ništa ne odgovara pretrazi"
+
+msgid "Search apps and models..."
+msgstr "Pretraži…"
+
+msgid "Return to site"
+msgstr "Nazad na sajt"
+
+msgid "View on site"
+msgstr "Pogledaj na sajtu"
+
+msgid "Go back"
+msgstr "Nazad"
+
+msgid "Previous"
+msgstr "Prethodna"
+
+msgid "Next"
+msgstr "Sljedeća"
+
+msgid "Show all"
+msgstr "Prikaži sve"
+
+msgid "Import"
+msgstr "Uvoz"
+
+msgid "Export"
+msgstr "Izvoz"
+
+msgid "Choose file to upload"
+msgstr "Izaberite fajl"
+
+msgid "Submit"
+msgstr "Pošalji"
+
+msgid "Confirm import"
+msgstr "Potvrdi uvoz"
+
+msgid "General"
+msgstr "Općenito"
+
+msgid "Dark"
+msgstr "Tamno"
+
+msgid "Light"
+msgstr "Svijetlo"
+
+msgid "System"
+msgstr "Sistem"
+
+msgid "Toggle dark/light mode"
+msgstr "Tamni/svijetli način"
+
+msgid "All applications"
+msgstr "Sve aplikacije"
+
+msgid "Date from"
+msgstr "Datum od"
+
+msgid "Date to"
+msgstr "Datum do"
+
+msgid "From"
+msgstr "Od"
+
+msgid "To"
+msgstr "Do"
+
+msgid "All"
+msgstr "Sve"
+
+msgid "Yes"
+msgstr "Da"
+
+msgid "No"
+msgstr "Ne"
+
+msgid "Image preview"
+msgstr "Pregled slike"
+
+msgid "Unknown"
+msgstr "Nepoznato"
+
+msgid "No data"
+msgstr "Nema podataka"
+
+msgid "Close"
+msgstr "Zatvori"
+
+msgid "Cancel"
+msgstr "Odustani"
+
+msgid "Clear"
+msgstr "Očisti"
+
+msgid "Add row"
+msgstr "Dodaj red"
+
+msgid "Select"
+msgstr "Izaberi"
+
+msgid "Select record"
+msgstr "Izaberi zapis"
+
+msgid "Click to download"
+msgstr "Klikni za preuzimanje"
+
+msgid "Forgotten your password or username?"
+msgstr "Zaboravili ste lozinku ili korisničko ime?"
+
+msgid "Open command tool"
+msgstr "Brza pretraga"
+
+msgid " By %(filter_title)s "
+msgstr " %(filter_title)s "
+
+msgid "January"
+msgstr "januar"
+
+msgctxt "alt. month"
+msgid "January"
+msgstr "januara"
+
+msgid "February"
+msgstr "februar"
+
+msgctxt "alt. month"
+msgid "February"
+msgstr "februara"
+
+msgid "March"
+msgstr "mart"
+
+msgctxt "alt. month"
+msgid "March"
+msgstr "marta"
+
+msgid "April"
+msgstr "april"
+
+msgctxt "alt. month"
+msgid "April"
+msgstr "aprila"
+
+msgid "May"
+msgstr "maj"
+
+msgctxt "alt. month"
+msgid "May"
+msgstr "maja"
+
+msgid "June"
+msgstr "juni"
+
+msgctxt "alt. month"
+msgid "June"
+msgstr "juna"
+
+msgid "July"
+msgstr "juli"
+
+msgctxt "alt. month"
+msgid "July"
+msgstr "jula"
+
+msgid "August"
+msgstr "august"
+
+msgctxt "alt. month"
+msgid "August"
+msgstr "augusta"
+
+msgid "September"
+msgstr "septembar"
+
+msgctxt "alt. month"
+msgid "September"
+msgstr "septembra"
+
+msgid "October"
+msgstr "oktobar"
+
+msgctxt "alt. month"
+msgid "October"
+msgstr "oktobra"
+
+msgid "November"
+msgstr "novembar"
+
+msgctxt "alt. month"
+msgid "November"
+msgstr "novembra"
+
+msgid "December"
+msgstr "decembar"
+
+msgctxt "alt. month"
+msgid "December"
+msgstr "decembra"
+
+msgid "jan"
+msgstr "jan"
+
+msgid "feb"
+msgstr "feb"
+
+msgid "mar"
+msgstr "mar"
+
+msgid "apr"
+msgstr "apr"
+
+msgid "may"
+msgstr "maj"
+
+msgid "jun"
+msgstr "jun"
+
+msgid "jul"
+msgstr "jul"
+
+msgid "aug"
+msgstr "aug"
+
+msgid "sep"
+msgstr "sep"
+
+msgid "oct"
+msgstr "okt"
+
+msgid "nov"
+msgstr "nov"
+
+msgid "dec"
+msgstr "dec"
+

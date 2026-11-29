@@ -1,0 +1,129 @@
+{% extends 'admin/base.html' %}
+{% load i18n %}
+
+{% block title %}Kontrolna tabla | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="pda">
+  <div class="pda-hello">
+    <div>
+      <h1>{{ pd_pozdrav }} 👋</h1>
+      <p>Pregled prodavnice · {{ pd_datum }}</p>
+    </div>
+    <div class="pda-hello-actions">
+      <a href="{{ pd_urls.products }}add/" class="pda-btn"><span class="material-symbols-outlined">add</span>Novi artikal</a>
+      <a href="/" target="_blank" class="pda-btn"><span class="material-symbols-outlined">open_in_new</span>Otvori sajt</a>
+    </div>
+  </div>
+
+  <div class="pda-kpis">
+    <a href="{{ pd_urls.orders_new }}" class="pda-card pda-kpi">
+      <span class="pda-ic pda-ic-r"><span class="material-symbols-outlined">shopping_cart</span></span>
+      <small>Nove narudžbe</small>
+      <b>{{ pd_new_orders }}</b>
+      <em>{% if pd_new_orders %}čekaju obradu{% else %}sve obrađeno{% endif %}</em>
+    </a>
+    <a href="{{ pd_urls.orders }}" class="pda-card pda-kpi">
+      <span class="pda-ic pda-ic-g"><span class="material-symbols-outlined">payments</span></span>
+      <small>Promet ovaj mjesec</small>
+      <b>{{ pd_promet }} KM</b>
+      {% if pd_trend is not None %}
+      <em class="{% if pd_trend >= 0 %}is-up{% else %}is-down{% endif %}">{% if pd_trend >= 0 %}▲{% else %}▼{% endif %} {{ pd_trend }}% u odnosu na {{ pd_mjesec_prev }}</em>
+      {% else %}<em>bez otkazanih narudžbi</em>{% endif %}
+    </a>
+    <a href="{{ pd_urls.active }}" class="pda-card pda-kpi">
+      <span class="pda-ic"><span class="material-symbols-outlined">inventory_2</span></span>
+      <small>Aktivni artikli</small>
+      <b>{{ pd_active }}</b>
+      <em>od {{ pd_total }} ukupno</em>
+    </a>
+    <a href="{{ pd_urls.no_image }}" class="pda-card pda-kpi">
+      <span class="pda-ic pda-ic-o"><span class="material-symbols-outlined">warning</span></span>
+      <small>Treba pažnju</small>
+      <b>{{ pd_attention }}</b>
+      <em>bez slike ili kategorije</em>
+    </a>
+  </div>
+
+  <div class="pda-row">
+    <div class="pda-card">
+      <h3 class="pda-ct"><span class="pda-eq"><i></i><i></i><i></i></span>Narudžbe — zadnjih 30 dana <span class="pda-ct-n">{{ pd_chart_total }}</span><a href="{{ pd_urls.orders }}">Sve narudžbe →</a></h3>
+      <div class="pda-chart">
+        {% for d in pd_chart %}
+        <div class="pda-bar{% if d.recent %} is-recent{% endif %}" style="height:{{ d.h }}px" title="{{ d.label }}: {{ d.n }}"></div>
+        {% endfor %}
+      </div>
+      <div class="pda-chart-axis"><span>{{ pd_chart_first }}</span><span>danas</span></div>
+    </div>
+
+    <div class="pda-card pda-sync">
+      <h3 class="pda-ct"><span class="pda-eq"><i></i><i></i><i></i></span>UE sinhronizacija</h3>
+      {% if pd_ue %}
+        {% with log=pd_ue.log %}
+        {% if log %}
+          <div class="pda-sync-st pda-sync-{{ log.status }}">
+            <span class="material-symbols-outlined">{% if log.status == 'ok' %}check_circle{% elif log.status == 'error' %}error{% else %}progress_activity{% endif %}</span>
+            {{ log.get_status_display }} · {{ log.started_at|date:"d.m.Y. H:i" }}
+          </div>
+          <div class="pda-stats">
+            <div><b>{{ log.created }}</b><small>novih</small></div>
+            <div><b>{{ log.updated }}</b><small>ažurirano</small></div>
+            <div><b>{{ log.deactivated }}</b><small>nestalo iz feeda</small></div>
+          </div>
+          {% if log.status == 'error' and log.message %}<p class="pda-sync-msg">{{ log.message|truncatechars:140 }}</p>{% endif %}
+        {% else %}
+          <div class="pda-sync-st">Sinhronizacija još nije pokretana.</div>
+        {% endif %}
+        <div class="pda-sync-actions">
+          <a href="{{ pd_ue.run_url }}" class="pda-btn pda-btn-p"><span class="material-symbols-outlined">sync</span>Pokreni sada</a>
+          <a href="{{ pd_ue.logs_url }}" class="pda-btn">Historija</a>
+        </div>
+        {% endwith %}
+      {% else %}
+        <p class="pda-muted">UE integracija nije dostupna.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="pda-row">
+    <div class="pda-card pda-p0">
+      <h3 class="pda-ct pda-ct-pad"><span class="pda-eq"><i></i><i></i><i></i></span>Zadnje narudžbe<a href="{{ pd_urls.orders }}">Sve →</a></h3>
+      {% if pd_latest %}
+      <div class="pda-table-wrap">
+      <table class="pda-table">
+        <thead><tr><th>Br.</th><th>Kupac</th><th>Artikli</th><th>Status</th><th class="r">Ukupno</th><th>Vrijeme</th></tr></thead>
+        <tbody>
+        {% for o in pd_latest %}
+        <tr onclick="location.href='{{ o.url }}'">
+          <td><a href="{{ o.url }}"><b>#{{ o.id }}</b></a></td>
+          <td>{{ o.kupac }}</td>
+          <td class="pda-muted pda-clip">{{ o.opis }}</td>
+          <td><span class="pda-tg pda-tg-{{ o.tone }}">{{ o.status }}</span></td>
+          <td class="r"><b>{{ o.ukupno }} KM</b></td>
+          <td class="pda-muted">{{ o.vrijeme|date:"d.m. H:i" }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      {% else %}
+      <p class="pda-muted pda-empty">Još nema narudžbi.</p>
+      {% endif %}
+    </div>
+
+    <div class="pda-card">
+      <h3 class="pda-ct"><span class="pda-eq"><i></i><i></i><i></i></span>Treba pažnju</h3>
+      <ul class="pda-warn">
+        <li><a href="{{ pd_urls.no_image }}"><span class="pda-ic pda-ic-sm pda-ic-o"><span class="material-symbols-outlined">image_not_supported</span></span>Aktivni artikli bez slike<b>{{ pd_no_image }}</b></a></li>
+        <li><a href="{{ pd_urls.no_category }}"><span class="pda-ic pda-ic-sm pda-ic-o"><span class="material-symbols-outlined">category</span></span>Artikli bez kategorije<b>{{ pd_no_category }}</b></a></li>
+        {% if pd_ue %}<li><a href="{{ pd_ue.map_url }}"><span class="pda-ic pda-ic-sm"><span class="material-symbols-outlined">link_off</span></span>Nemapirane UE kategorije<b>{{ pd_ue.unmapped }}</b></a></li>{% endif %}
+        <li><a href="{{ pd_urls.orders_new }}"><span class="pda-ic pda-ic-sm pda-ic-r"><span class="material-symbols-outlined">schedule</span></span>Nove narudžbe starije od 2 dana<b>{{ pd_stale }}</b></a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

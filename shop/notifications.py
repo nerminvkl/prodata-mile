@@ -60,6 +60,12 @@ def new_orders_count():
     return Order.objects.filter(status="nova").count()
 
 
+def new_orders_badge(request):
+    """Broj novih narudžbi pored 'Narudžbe' u meniju admina."""
+    n = new_orders_count()
+    return str(n) if n else ""
+
+
 def _plural(n):
     if n % 10 == 1 and n % 100 != 11:
         return "nova narudžba"

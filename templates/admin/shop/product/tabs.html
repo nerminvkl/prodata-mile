@@ -1,0 +1,7 @@
+{% if pd_tabs %}
+<nav class="pd-tabs" aria-label="Brzi filteri">
+  {% for t in pd_tabs %}
+  <a href="{{ t.url }}" class="{% if t.active %}is-active{% endif %}">{{ t.label }} <span>{{ t.count }}</span></a>
+  {% endfor %}
+</nav>
+{% endif %}
