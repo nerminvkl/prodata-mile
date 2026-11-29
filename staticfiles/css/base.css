@@ -362,3 +362,39 @@ a:hover{color:var(--pd-accent-dark);}
 @media (max-width: 767.98px){
   .pd-pos-banner{background-size:auto,auto 48%,auto;background-position:center,right -40px bottom 4px,center;}
 }
+
+/* Footer: moderni izgled u stilu logotipa */
+.pd-footer{
+  position:relative;color:#fff;
+  background:
+    url("../images/footer-waves.svg") center top / max(100%,1100px) auto no-repeat,
+    radial-gradient(600px 300px at 90% 0%, rgba(56,200,255,.12), transparent 70%),
+    radial-gradient(500px 300px at 0% 100%, rgba(26,127,245,.18), transparent 70%),
+    linear-gradient(160deg,#0b1424 0%,#0f1d36 60%,#122a52 100%);
+}
+.pd-footer:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#38c8ff,#1a7ff5 50%,#0f5ec2);}
+.pd-footer-grid{grid-template-columns:1.4fr 1fr 1fr 1.3fr;gap:40px;padding:72px 16px 40px;}
+@media (max-width: 991.98px){ .pd-footer-grid{grid-template-columns:1fr 1fr;gap:32px;padding-top:56px;} }
+@media (max-width: 575.98px){ .pd-footer-grid{grid-template-columns:1fr;gap:28px;} }
+.pd-footer-logo{height:40px;filter:brightness(0) invert(1);}
+.pd-footer-text{font-size:14px;max-width:34ch;color:rgba(255,255,255,.65);}
+.pd-footer-heading{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.08em;color:#fff;margin-bottom:18px;}
+.pd-eq{display:inline-flex;align-items:flex-end;gap:2px;height:14px;}
+.pd-eq i{display:block;width:3px;border-radius:2px;background:linear-gradient(180deg,#38c8ff,#1a7ff5);}
+.pd-eq i:nth-child(1){height:6px}.pd-eq i:nth-child(2){height:14px}.pd-eq i:nth-child(3){height:9px}
+.pd-footer-link{color:rgba(255,255,255,.72);font-size:14px;margin-bottom:11px;transition:color .15s,transform .15s;width:fit-content;}
+.pd-footer-link:hover{color:#5fd4ff;transform:translateX(3px);}
+.pd-footer-contact{gap:12px;}
+.pd-footer-contact-item{display:flex;align-items:flex-start;gap:12px;color:rgba(255,255,255,.8);font-size:14px;line-height:1.45;}
+a.pd-footer-contact-item:hover{color:#5fd4ff;}
+.pd-footer-contact-icon{flex:none;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(56,200,255,.1);border:1px solid rgba(56,200,255,.22);color:#5fd4ff;}
+.pd-footer-contact-icon svg{width:16px;height:16px;}
+.pd-footer .pd-social-btn{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#fff;display:inline-flex;align-items:center;justify-content:center;transition:background .2s,transform .2s,border-color .2s;}
+.pd-footer .pd-social-btn:hover{transform:translateY(-2px);border-color:transparent;}
+.pd-footer .pd-social-fb:hover{background:#1877f2;}
+.pd-footer .pd-social-viber:hover{background:#7360f2;}
+.pd-footer .pd-social-mail:hover{background:linear-gradient(135deg,#38c8ff,#1a7ff5);}
+.pd-footer-bottom{position:relative;border-top:0;justify-content:space-between;text-align:left;padding:18px 16px 22px;color:rgba(255,255,255,.5);font-size:13px;}
+.pd-footer-bottom:before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(56,200,255,.45),rgba(26,127,245,.45),transparent);}
+.pd-footer-made{display:inline-flex;align-items:center;gap:8px;}
+@media (max-width: 575.98px){ .pd-footer-bottom{justify-content:center;text-align:center;} }
