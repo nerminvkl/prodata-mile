@@ -40,7 +40,7 @@ def _section_categories():
     return result
 
 
-def build_home_sections(limit=5):
+def build_home_sections(limit=6):
     sections = []
     cats_by_section = _section_categories()
     for title, keywords, _ in HOME_SECTIONS:
@@ -77,7 +77,7 @@ class HomePageView(TemplateView):
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx["categories"] = Category.objects.all()
-        ctx["recently_added"] = Product.objects.filter(is_active=True)[:5]
+        ctx["recently_added"] = Product.objects.filter(is_active=True)[:6]
         ctx["home_sections"] = build_home_sections()
         ctx["pos_category"] = Category.objects.filter(slug__icontains="pos").order_by("order").first()
         ctx["blog_posts"] = BlogPost.objects.filter(is_published=True)[:3]

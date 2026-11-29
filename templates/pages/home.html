@@ -100,6 +100,9 @@
     .pd-cat-section { padding-top: 40px; padding-bottom: 8px; }
     .pd-cat-section + .pd-product-section { padding-top: 44px; }
     .pd-section-icon-cat svg { width: 18px; height: 18px; display: block; }
+    /* 6 artikala: mobitel 3×2, tablet 2×3, laptop 4 u redu, desktop 5 u redu */
+    @media (min-width: 992px) and (max-width: 1199.98px) { .pd-hide-lg { display: none; } }
+    @media (min-width: 1200px) { .pd-hide-xl { display: none; } }
     @media (max-width: 991.98px) {
       .pd-cat-section { padding-top: 28px; padding-bottom: 4px; }
       .pd-product-section { padding: 36px 0; }
@@ -167,7 +170,7 @@
       </div>
       <div class="row g-3">
         {% for p in recently_added %}
-        <div class="col-6 col-md-4 col-lg-3 col-xl">
+        <div class="col-6 col-md-4 col-lg-3 col-xl{% if forloop.counter == 5 %} pd-hide-lg{% elif forloop.counter == 6 %} pd-hide-lg pd-hide-xl{% endif %}">
           {% include "shop/_product_card.html" with product=p badge="Novo" %}
         </div>
         {% endfor %}
@@ -189,7 +192,7 @@
       </div>
       <div class="row g-3">
         {% for p in section.products %}
-        <div class="col-6 col-md-4 col-lg-3 col-xl">
+        <div class="col-6 col-md-4 col-lg-3 col-xl{% if forloop.counter == 5 %} pd-hide-lg{% elif forloop.counter == 6 %} pd-hide-lg pd-hide-xl{% endif %}">
           {% include "shop/_product_card.html" with product=p %}
         </div>
         {% endfor %}
