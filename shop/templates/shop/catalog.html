@@ -31,33 +31,37 @@
 
         <div class="d-flex align-items-center gap-2 flex-wrap">
           {% if active_brand %}
-          <a href="?{% if active_category %}category={{ active_category }}{% endif %}"
+          <a href="?{% if active_category %}category={{ active_category|urlencode }}{% endif %}"
              style="font-size:13px;color:var(--pd-accent);">× {{ active_brand }}</a>
           {% endif %}
 
           {% if brands %}
-          <div class="dropdown">
-            <button class="pd-btn pd-btn-sm" style="background:var(--pd-surface);border:1px solid var(--pd-border);color:var(--pd-ink);"
-                    data-bs-toggle="dropdown">
-              {% if active_brand %}{{ active_brand }}{% else %}Filtriraj po brandu{% endif %}
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="margin-left:6px;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          <div class="dropdown pd-brand-filter">
+            <button class="pd-btn pd-btn-sm pd-brand-toggle" type="button"
+                    data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.5 10 19 14 21 14 12.5 22 3"></polygon></svg>
+              <span class="pd-brand-toggle-label">{% if active_brand %}{{ active_brand }}{% else %}Brand{% endif %}</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
-            <ul class="dropdown-menu">
-              <li>
-                <a class="dropdown-item {% if not active_brand %}fw-bold{% endif %}"
-                   href="?{% if active_category %}category={{ active_category }}{% endif %}">
-                  Svi brandovi
+            <div class="dropdown-menu dropdown-menu-end pd-brand-menu">
+              <div class="pd-brand-search">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg>
+                <input type="search" class="pd-brand-search-input" placeholder="Pretraži brandove…" autocomplete="off" aria-label="Pretraži brandove">
+              </div>
+              <div class="pd-brand-list">
+                <a class="pd-brand-item {% if not active_brand %}is-active{% endif %}"
+                   href="?{% if active_category %}category={{ active_category|urlencode }}{% endif %}">
+                  <span>Svi brandovi</span>
                 </a>
-              </li>
-              {% for b in brands %}
-              <li>
-                <a class="dropdown-item {% if active_brand == b %}fw-bold{% endif %}"
-                   href="?{% if active_category %}category={{ active_category }}&{% endif %}brand={{ b }}">
-                  {{ b }}
+                {% for b in brands %}
+                <a class="pd-brand-item {% if active_brand == b.brand %}is-active{% endif %}" data-name="{{ b.brand|lower }}"
+                   href="?{% if active_category %}category={{ active_category|urlencode }}&{% endif %}brand={{ b.brand|urlencode }}">
+                  <span>{{ b.brand }}</span><span class="pd-brand-count">{{ b.n }}</span>
                 </a>
-              </li>
-              {% endfor %}
-            </ul>
+                {% endfor %}
+                <div class="pd-brand-empty" hidden>Nema rezultata</div>
+              </div>
+            </div>
           </div>
           {% endif %}
         </div>
@@ -79,7 +83,7 @@
       {% if page_obj.has_other_pages %}
       <div class="d-flex justify-content-center gap-2 mt-5">
         {% if page_obj.has_previous %}
-        <a href="?{% if active_category %}category={{ active_category }}&{% endif %}{% if active_brand %}brand={{ active_brand }}&{% endif %}page={{ page_obj.previous_page_number }}"
+        <a href="?{% if active_category %}category={{ active_category|urlencode }}&{% endif %}{% if active_brand %}brand={{ active_brand|urlencode }}&{% endif %}page={{ page_obj.previous_page_number }}"
            class="pd-btn pd-btn-sm" style="background:var(--pd-surface);border:1px solid var(--pd-border);color:var(--pd-ink);">
           ← Prethodna
         </a>
@@ -89,7 +93,7 @@
           {% if page_obj.number == num %}
           <span class="pd-btn pd-btn-sm pd-btn-accent">{{ num }}</span>
           {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-          <a href="?{% if active_category %}category={{ active_category }}&{% endif %}{% if active_brand %}brand={{ active_brand }}&{% endif %}page={{ num }}"
+          <a href="?{% if active_category %}category={{ active_category|urlencode }}&{% endif %}{% if active_brand %}brand={{ active_brand|urlencode }}&{% endif %}page={{ num }}"
              class="pd-btn pd-btn-sm" style="background:var(--pd-surface);border:1px solid var(--pd-border);color:var(--pd-ink);">
             {{ num }}
           </a>
@@ -97,7 +101,7 @@
         {% endfor %}
 
         {% if page_obj.has_next %}
-        <a href="?{% if active_category %}category={{ active_category }}&{% endif %}{% if active_brand %}brand={{ active_brand }}&{% endif %}page={{ page_obj.next_page_number }}"
+        <a href="?{% if active_category %}category={{ active_category|urlencode }}&{% endif %}{% if active_brand %}brand={{ active_brand|urlencode }}&{% endif %}page={{ page_obj.next_page_number }}"
            class="pd-btn pd-btn-sm" style="background:var(--pd-surface);border:1px solid var(--pd-border);color:var(--pd-ink);">
           Sljedeća →
         </a>
@@ -108,4 +112,45 @@
     </div>
   </div>
 </main>
+<style>
+  .pd-brand-toggle{display:inline-flex;align-items:center;gap:8px;background:var(--pd-surface);border:1px solid var(--pd-border);color:var(--pd-ink);max-width:220px}
+  .pd-brand-toggle-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pd-brand-menu{width:300px;padding:0;border:1px solid var(--pd-border);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.12);overflow:hidden}
+  .pd-brand-search{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--pd-border);color:var(--pd-muted);position:sticky;top:0;background:#fff}
+  .pd-brand-search-input{border:0;outline:0;width:100%;font-size:14px;background:transparent;color:var(--pd-ink)}
+  .pd-brand-list{max-height:320px;overflow-y:auto;padding:6px;overscroll-behavior:contain}
+  .pd-brand-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;font-size:14px;color:var(--pd-ink);text-decoration:none}
+  .pd-brand-item:hover{background:var(--pd-accent-light, #f1f5f9);color:var(--pd-ink)}
+  .pd-brand-item.is-active{font-weight:700;background:var(--pd-accent-light, #f1f5f9)}
+  .pd-brand-count{font-size:12px;color:var(--pd-muted);background:var(--pd-surface, #f8fafc);border:1px solid var(--pd-border);border-radius:999px;padding:1px 8px;min-width:28px;text-align:center}
+  .pd-brand-empty{padding:12px;text-align:center;font-size:13px;color:var(--pd-muted)}
+  @media (max-width: 575.98px){
+    .pd-brand-filter{width:100%}
+    .pd-brand-toggle{width:100%;max-width:none;justify-content:space-between}
+    .pd-brand-menu{width:calc(100vw - 32px);max-width:none}
+    .pd-brand-list{max-height:55vh}
+    .pd-brand-item{padding:11px 12px}
+  }
+</style>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".pd-brand-filter").forEach(function (root) {
+      var input = root.querySelector(".pd-brand-search-input");
+      var items = root.querySelectorAll(".pd-brand-item[data-name]");
+      var empty = root.querySelector(".pd-brand-empty");
+      input.addEventListener("input", function () {
+        var q = input.value.trim().toLowerCase(), shown = 0;
+        items.forEach(function (el) {
+          var ok = !q || el.dataset.name.indexOf(q) !== -1;
+          el.style.display = ok ? "" : "none";
+          if (ok) shown++;
+        });
+        empty.hidden = shown !== 0;
+      });
+      root.addEventListener("shown.bs.dropdown", function () {
+        if (window.matchMedia("(min-width: 576px)").matches) input.focus();
+      });
+    });
+  });
+</script>
 {% endblock %}

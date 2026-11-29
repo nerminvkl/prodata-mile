@@ -2,7 +2,8 @@ from django.shortcuts import render, get_object_or_404
 from .models import Category, Product, BlogPost, Partner
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Count, Q
+from django.db.models.functions import Lower
 import logging
 from django.core.mail import EmailMessage
 from .turnstile import verify_turnstile
@@ -29,10 +30,17 @@ def catalog(request):
 
     if category_slug:
         products = products.filter(category__slug__in=category_slug.split(","))
+
+    # Brendovi samo iz odabrane kategorije, sa brojem proizvoda
+    brands = (
+        products.exclude(brand="")
+        .values("brand")
+        .annotate(n=Count("id"))
+        .order_by(Lower("brand"))
+    )
+
     if brand:
         products = products.filter(brand=brand)
-
-    brands = Product.objects.filter(is_active=True).values_list('brand', flat=True).distinct().exclude(brand='').order_by('brand')
 
     paginator = Paginator(products, 50)
     page_number = request.GET.get('page')
