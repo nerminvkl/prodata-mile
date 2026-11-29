@@ -31,9 +31,9 @@ DEFAULT_FIELD_MAP = {
     "brand": ["proizvodjac", "proizvodac", "brand", "manufacturer", "marka", "vendor", "brend"],
     "category": ["kategorija", "category", "grupa", "group", "categoryname", "category_name", "podkategorija"],
     "price": ["cijena", "cena", "price", "vpc", "nabavna_cijena", "b2b_cijena", "price_b2b", "dealer_price", "partner_price", "cijena_bez_pdv"],
-    "retail_price": ["mpc", "mpc_cijena", "retail_price", "rrp", "msrp", "preporucena_cijena", "price_retail", "cijena_mpc"],
+    "retail_price": ["pmpc", "mpc", "mpc_cijena", "retail_price", "rrp", "msrp", "preporucena_cijena", "price_retail", "cijena_mpc"],
     "stock": ["stanje", "kolicina", "stock", "qty", "quantity", "zaliha", "lager", "na_stanju", "dostupno"],
-    "image_url": ["slika", "image", "image_url", "img", "picture", "photo", "slika_url", "imageurl", "slika1"],
+    "image_url": ["slika0", "slika", "image", "image_url", "img", "picture", "photo", "slika_url", "imageurl", "slika1"],
     "description": ["opis", "description", "desc", "specifikacija", "long_description", "opis_dugi"],
 }
 
