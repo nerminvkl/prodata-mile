@@ -1,6 +1,6 @@
 document.querySelectorAll('a[href*="dodaj"]').forEach(btn => {
   btn.addEventListener('click', () => {
-    const cartBtn = document.querySelector('.pd-cart-btn');
+    const cartBtn = document.querySelector('[data-cart-bump]');
     if (cartBtn) {
       cartBtn.classList.remove('bumped');
       void cartBtn.offsetWidth; // reset animation
@@ -111,3 +111,54 @@ if (mobileInput) {
     }
   });
 }
+
+// ===================== Header: mega meni, drawer, scroll, "/" =====================
+(function () {
+  var nav = document.getElementById('nx-nav');
+  if (!nav) return;
+
+  // sjenka pri scrollanju
+  var onScroll = function () { nav.classList.toggle('is-scrolled', window.scrollY > 4); };
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // mega meni kategorija
+  var catBtn = document.getElementById('nx-cat-btn');
+  var mega = document.getElementById('nx-mega');
+  function setMega(open) {
+    if (!catBtn || !mega) return;
+    mega.hidden = !open;
+    catBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  if (catBtn && mega) {
+    catBtn.addEventListener('click', function (e) { e.stopPropagation(); setMega(mega.hidden); });
+    document.addEventListener('click', function (e) { if (!mega.hidden && !mega.contains(e.target)) setMega(false); });
+  }
+
+  // mobilni drawer
+  var burger = document.getElementById('nx-burger');
+  var drawer = document.getElementById('nx-drawer');
+  var backdrop = document.getElementById('nx-drawer-backdrop');
+  var closeBtn = document.getElementById('nx-drawer-close');
+  function setDrawer(open) {
+    if (!drawer) return;
+    drawer.classList.toggle('is-open', open);
+    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    burger && burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.body.classList.toggle('nx-lock', open);
+    if (open) { backdrop.hidden = false; requestAnimationFrame(function () { backdrop.classList.add('is-visible'); }); }
+    else { backdrop.classList.remove('is-visible'); setTimeout(function () { backdrop.hidden = true; }, 250); }
+  }
+  burger && burger.addEventListener('click', function () { setDrawer(true); });
+  closeBtn && closeBtn.addEventListener('click', function () { setDrawer(false); });
+  backdrop && backdrop.addEventListener('click', function () { setDrawer(false); });
+
+  // Escape zatvara sve, "/" otvara pretragu
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { setMega(false); setDrawer(false); }
+    var t = e.target.tagName;
+    if (e.key === '/' && t !== 'INPUT' && t !== 'TEXTAREA' && !e.target.isContentEditable) {
+      var s = document.getElementById('live-search');
+      if (s && s.offsetParent !== null) { e.preventDefault(); s.focus(); }
+    }
+  });
+})();

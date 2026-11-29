@@ -38,89 +38,142 @@
 <body>
 
   <!-- Topbar: samo desktop -->
-  <div class="pd-topbar d-none d-md-block">
-    <div class="container d-flex justify-content-between gap-2 py-1 small">
-      <span>Ulica Mahmuta Zulića 11, 77 230 Velika Kladuša</span>
-      <div class="d-flex gap-3">
-        <a href="tel:+38737770079" class="pd-topbar-link">Tel/Fax +387 37 770-079</a>
-        <a href="tel:+38761231363" class="pd-topbar-link">Mobitel +387 61 231-363</a>
-        <a href="mailto:prodatadoo@gmail.com" class="pd-topbar-link">prodatadoo@gmail.com</a>
-      </div>
+  {# ---------- Topbar ---------- #}
+  <div class="nx-top">
+    <div class="container nx-top-desktop">
+      <span class="nx-top-item"><span class="nx-dot {% if nav_open.open %}is-open{% endif %}"></span>{{ nav_open.text }}</span>
+      <span class="nx-top-item nx-top-addr">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+        Mahmuta Zulića 11, Velika Kladuša
+      </span>
+      <span class="nx-top-right">
+        <a href="tel:+38737770079" class="nx-top-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.8.6a2 2 0 0 1 1.7 2z"></path></svg>037 770-079</a>
+        <a href="viber://chat?number=%2B38761231363" class="nx-top-item"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.4 2C7.5 2 3.6 5.3 3.6 9.9c0 2.5 1.2 4.7 3.1 6.2-.1.9-.5 2.3-1.2 3.4-.1.2.1.4.3.3 1.6-.6 2.9-1.4 3.6-1.9.9.3 1.9.4 2.9.4 4.9 0 8.8-3.3 8.8-7.9C21.1 5.3 17.2 2 12.4 2z"></path></svg>061 231-363</a>
+        <a href="mailto:prodatadoo@gmail.com" class="nx-top-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"></rect><polyline points="3 7 12 13 21 7"></polyline></svg>prodatadoo@gmail.com</a>
+      </span>
+    </div>
+    <div class="nx-top-mobile">
+      <span class="nx-top-item"><span class="nx-dot {% if nav_open.open %}is-open{% endif %}"></span>{{ nav_open.text }}</span>
+      <span class="nx-top-right">
+        <a href="tel:+38737770079" class="nx-top-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.8.6a2 2 0 0 1 1.7 2z"></path></svg>Pozovi</a>
+        <a href="viber://chat?number=%2B38761231363" class="nx-top-item"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.4 2C7.5 2 3.6 5.3 3.6 9.9c0 2.5 1.2 4.7 3.1 6.2-.1.9-.5 2.3-1.2 3.4-.1.2.1.4.3.3 1.6-.6 2.9-1.4 3.6-1.9.9.3 1.9.4 2.9.4 4.9 0 8.8-3.3 8.8-7.9C21.1 5.3 17.2 2 12.4 2z"></path></svg>Viber</a>
+      </span>
     </div>
   </div>
 
-<!-- Navbar -->
-<nav class="navbar navbar-expand-lg pd-header sticky-top">
-  <div class="container">
-
-    <!-- Desktop: Logo lijevo -->
-    <a class="navbar-brand pd-logo-link d-none d-lg-flex" href="{% url 'home' %}">
-      <img src="{% static 'images/prodatalogonovi.png' %}" alt="ProData d.o.o." class="pd-logo">
-    </a>
-
-    <!-- Mobile: cijeli red -->
-    <div class="d-flex d-lg-none w-100 align-items-center justify-content-between mb-1">
-      <button class="pd-search-btn-mobile" id="mobile-search-toggle" aria-label="Pretraži">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+  {# ---------- Navbar ---------- #}
+  <header class="nx-nav" id="nx-nav">
+    <div class="container nx-nav-inner">
+      {# Mobitel: hamburger #}
+      <button type="button" class="nx-burger" id="nx-burger" aria-label="Otvori meni" aria-controls="nx-drawer" aria-expanded="false">
+        <i></i><i></i><i></i>
       </button>
-      <a class="navbar-brand pd-logo-link m-0" href="{% url 'home' %}">
-        <img src="{% static 'images/prodatalogonovi.png' %}" alt="ProData d.o.o." class="pd-logo">
+
+      <a href="{% url 'home' %}" class="nx-logo-link" aria-label="ProData – početna">
+        <img src="{% static 'images/prodatalogonovi.png' %}" alt="ProData d.o.o." class="nx-logo">
       </a>
-      <div class="d-flex align-items-center gap-2">
-        <a href="{% url 'cart' %}" class="pd-cart-btn" aria-label="Korpa" style="position:relative;">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1.3"></circle><circle cx="18" cy="20" r="1.3"></circle><path d="M2 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 7H6"></path></svg>
-          {% with cart_count=request.session.cart|length %}
-          {% if cart_count > 0 %}
-          <span style="position:absolute;top:-6px;right:-6px;background:#fff;color:#d9333f;font-size:11px;font-weight:800;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;">{{ cart_count }}</span>
-          {% endif %}
-          {% endwith %}
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
-          <span class="navbar-toggler-icon"></span>
+
+      {# Desktop: kategorije #}
+      <div class="nx-cat-wrap">
+        <button type="button" class="nx-cat-btn" id="nx-cat-btn" aria-expanded="false" aria-controls="nx-mega">
+          <span class="nx-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          Kategorije
+          <svg class="nx-chev" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </button>
       </div>
-    </div>
 
-    <!-- Mobile search bar -->
-    <div id="mobile-search-bar" style="display:none;width:100%;padding:4px 0 8px;">
-      <div class="pd-search" style="position:relative;">
+      <nav class="nx-links" aria-label="Glavna navigacija">
+        <a href="{% url 'home' %}" class="{% if nav_active == 'home' %}active{% endif %}">Početna</a>
+        <a href="{% url 'catalog' %}" class="{% if nav_active == 'catalog' %}active{% endif %}">Katalog</a>
+        <a href="{% url 'catalog' %}?category=pos-oprema" class="{% if nav_active == 'pos' %}active{% endif %}">POS kase</a>
+        <a href="{% url 'servis' %}" class="{% if nav_active == 'servis' %}active{% endif %}">Servis</a>
+        <a href="{% url 'kontakt' %}" class="{% if nav_active == 'kontakt' %}active{% endif %}">Kontakt</a>
+      </nav>
+
+      {# Desktop: pretraga #}
+      <div class="nx-search nx-search-desktop">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        <input type="text" id="live-search-mobile" placeholder="Pretraži proizvode…" autocomplete="off">
-        <div id="search-dropdown-mobile" style="display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;background:#fff;border:1px solid var(--pd-border);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.12);z-index:9999;overflow:hidden;"></div>
-      </div>
-    </div>
-
-    <!-- Desktop collapse -->
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0 pd-nav">
-        <li class="nav-item"><a class="nav-link pd-nav-link" href="{% url 'home' %}">Početna</a></li>
-        <li class="nav-item"><a class="nav-link pd-nav-link" href="{% url 'catalog' %}">Katalog</a></li>
-        <li class="nav-item"><a class="nav-link pd-nav-link" href="{% url 'catalog' %}?category=pos-oprema">POS kase</a></li>
-        <li class="nav-item"><a class="nav-link pd-nav-link" href="{% url 'servis' %}">Servis</a></li>
-        <li class="nav-item"><a class="nav-link pd-nav-link" href="{% url 'kontakt' %}">Kontakt</a></li>
-      </ul>
-
-      <!-- Desktop search -->
-      <div class="pd-search me-3 flex-grow-1 d-none d-lg-flex" style="max-width:420px;min-width:200px;position:relative;">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        <input type="text" id="live-search" placeholder="Pretraži proizvode…" autocomplete="off">
-        <div id="search-dropdown" style="display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;background:#fff;border:1px solid var(--pd-border);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.12);z-index:9999;overflow:hidden;"></div>
+        <input type="text" id="live-search" placeholder="Pretraži proizvode…" autocomplete="off" aria-label="Pretraži proizvode">
+        <span class="nx-kbd" title="Pritisni / za pretragu">/</span>
+        <div id="search-dropdown" class="nx-search-dropdown" style="display:none;"></div>
       </div>
 
-      <!-- Desktop cart -->
-      <a href="{% url 'cart' %}" class="pd-cart-btn me-3 d-none d-lg-flex" aria-label="Korpa" style="position:relative;">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1.3"></circle><circle cx="18" cy="20" r="1.3"></circle><path d="M2 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 7H6"></path></svg>
-        {% with cart_count=request.session.cart|length %}
-        {% if cart_count > 0 %}
-        <span style="position:absolute;top:-6px;right:-6px;background:#fff;color:#d9333f;font-size:11px;font-weight:800;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;">{{ cart_count }}</span>
-        {% endif %}
-        {% endwith %}
+      {# Korpa #}
+      <a href="{% url 'cart' %}" class="nx-cart" aria-label="Korpa{% if nav_cart_count %}, {{ nav_cart_count }} artikala{% endif %}">
+        <span class="nx-cart-ico" data-cart-bump>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#fff" stroke-width="2"><circle cx="9" cy="20" r="1.3"></circle><circle cx="18" cy="20" r="1.3"></circle><path d="M2 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 7H6"></path></svg>
+          {% if nav_cart_count %}<span class="nx-badge">{{ nav_cart_count }}</span>{% endif %}
+        </span>
+        <span class="nx-cart-text">Korpa<small>{% if nav_cart_count %}{{ nav_cart_total|floatformat:2 }} KM{% else %}prazna{% endif %}</small></span>
       </a>
-
-
     </div>
-  </div>
-</nav>
+
+    {# Mobitel: pretraga uvijek vidljiva #}
+    <div class="container nx-search-mobile-wrap" id="mobile-search-bar">
+      <div class="nx-search">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="live-search-mobile" placeholder="Pretraži proizvode…" autocomplete="off" aria-label="Pretraži proizvode">
+        <div id="search-dropdown-mobile" class="nx-search-dropdown" style="display:none;"></div>
+      </div>
+    </div>
+
+    {# Desktop: mega meni kategorija #}
+    <div class="nx-mega" id="nx-mega" hidden>
+      <div class="container">
+        <div class="nx-mega-grid">
+          {% for c in nav_categories %}
+          <a href="{% url 'catalog' %}?category={{ c.slug|urlencode }}" class="nx-mega-item">
+            <span class="nx-ic">{% if c.icon_svg %}{{ c.icon_svg|safe }}{% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>{% endif %}</span>
+            <span class="nx-mega-text">{{ c.label }}<small>{{ c.n }} artik{{ c.n|pluralize:"al,ala" }}</small></span>
+          </a>
+          {% endfor %}
+        </div>
+        <div class="nx-mega-foot">
+          <span>{{ nav_products_total }} artikala u ponudi</span>
+          <a href="{% url 'catalog' %}">Pogledaj cijeli katalog →</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  {# ---------- Mobilni meni (drawer) ---------- #}
+  <div class="nx-drawer-backdrop" id="nx-drawer-backdrop" hidden></div>
+  <aside class="nx-drawer" id="nx-drawer" aria-label="Meni" aria-hidden="true">
+    <div class="nx-drawer-head">
+      <img src="{% static 'images/prodatalogonovi.png' %}" alt="ProData d.o.o." class="nx-logo" style="height:30px">
+      <button type="button" class="nx-drawer-close" id="nx-drawer-close" aria-label="Zatvori meni">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+    <div class="nx-drawer-body">
+      <div class="nx-drawer-label"><span class="nx-eq" aria-hidden="true"><i></i><i></i><i></i></span>Meni</div>
+      <a href="{% url 'home' %}" class="nx-drawer-link {% if nav_active == 'home' %}active{% endif %}">Početna <span>›</span></a>
+      <a href="{% url 'catalog' %}" class="nx-drawer-link {% if nav_active == 'catalog' %}active{% endif %}">Katalog <span>›</span></a>
+      <a href="{% url 'catalog' %}?category=pos-oprema" class="nx-drawer-link {% if nav_active == 'pos' %}active{% endif %}">POS kase <span>›</span></a>
+      <a href="{% url 'servis' %}" class="nx-drawer-link {% if nav_active == 'servis' %}active{% endif %}">Servis <span>›</span></a>
+      <a href="{% url 'kontakt' %}" class="nx-drawer-link {% if nav_active == 'kontakt' %}active{% endif %}">Kontakt <span>›</span></a>
+
+      {% if nav_categories %}
+      <div class="nx-drawer-label" style="margin-top:16px"><span class="nx-eq" aria-hidden="true"><i></i><i></i><i></i></span>Kategorije</div>
+      <div class="nx-drawer-cats">
+        {% for c in nav_categories %}
+        <a href="{% url 'catalog' %}?category={{ c.slug|urlencode }}" class="nx-drawer-cat">
+          <span class="nx-ic">{% if c.icon_svg %}{{ c.icon_svg|safe }}{% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>{% endif %}</span>
+          <span>{{ c.label }}</span>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <div class="nx-drawer-foot">
+      <a href="tel:+38737770079" class="nx-drawer-btn nx-drawer-btn-call">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.8.6a2 2 0 0 1 1.7 2z"></path></svg>Pozovi
+      </a>
+      <a href="viber://chat?number=%2B38761231363" class="nx-drawer-btn nx-drawer-btn-viber">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12.4 2C7.5 2 3.6 5.3 3.6 9.9c0 2.5 1.2 4.7 3.1 6.2-.1.9-.5 2.3-1.2 3.4-.1.2.1.4.3.3 1.6-.6 2.9-1.4 3.6-1.9.9.3 1.9.4 2.9.4 4.9 0 8.8-3.3 8.8-7.9C21.1 5.3 17.2 2 12.4 2z"></path></svg>Viber
+      </a>
+    </div>
+  </aside>
 
   <!-- Toast poruke -->
   {% if messages %}
