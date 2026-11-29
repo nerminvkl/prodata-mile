@@ -3,12 +3,12 @@
 {% block title %}Katalog — ProData d.o.o.{% endblock %}
 
 {% block content %}
-<main class="container-xl py-5">
+<main class="container-xl py-4 py-lg-5">
   <h1 class="pd-page-title">Katalog proizvoda</h1>
 
   <div class="row g-4">
-    <!-- Filteri -->
-    <div class="col-md-3">
+    <!-- Filteri (desktop) -->
+    <div class="col-lg-3 d-none d-lg-block">
       <div class="pd-filter-box">
         <h5>Kategorije</h5>
         <div class="pd-filter-list">
@@ -25,11 +25,39 @@
     </div>
 
     <!-- Proizvodi -->
-    <div class="col-md-9">
+    <div class="col-lg-9">
       <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
         <span style="font-size:14px;color:var(--pd-muted);">{{ page_obj.paginator.count }} proizvoda</span>
 
-        <div class="d-flex align-items-center gap-2 flex-wrap">
+        <div class="d-flex align-items-center gap-2 flex-wrap pd-filter-bar">
+          <!-- Kategorije (tablet i mobitel) -->
+          <div class="dropdown pd-brand-filter pd-cat-filter">
+            <button class="pd-btn pd-btn-sm pd-brand-toggle" type="button"
+                    data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+              <span class="pd-brand-toggle-label">{% if active_category %}{% for c in categories %}{% if c.slug == active_category %}{{ c.label }}{% endif %}{% endfor %}{% if "," in active_category %}Više kategorija{% endif %}{% else %}Kategorija{% endif %}</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="dropdown-menu pd-brand-menu">
+              <div class="pd-brand-search">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg>
+                <input type="search" class="pd-brand-search-input" placeholder="Pretraži kategorije…" autocomplete="off" aria-label="Pretraži kategorije">
+              </div>
+              <div class="pd-brand-list">
+                <a class="pd-brand-item {% if not active_category %}is-active{% endif %}" href="{% url 'catalog' %}">
+                  <span>Sve kategorije</span>
+                </a>
+                {% for c in categories %}
+                <a class="pd-brand-item {% if active_category == c.slug %}is-active{% endif %}" data-name="{{ c.label|lower }}"
+                   href="{% url 'catalog' %}?category={{ c.slug|urlencode }}">
+                  <span>{{ c.label }}</span>
+                </a>
+                {% endfor %}
+                <div class="pd-brand-empty" hidden>Nema rezultata</div>
+              </div>
+            </div>
+          </div>
+
           {% if active_brand %}
           <a href="?{% if active_category %}category={{ active_category|urlencode }}{% endif %}"
              style="font-size:13px;color:var(--pd-accent);">× {{ active_brand }}</a>
@@ -124,9 +152,14 @@
   .pd-brand-item.is-active{font-weight:700;background:var(--pd-accent-light, #f1f5f9)}
   .pd-brand-count{font-size:12px;color:var(--pd-muted);background:var(--pd-surface, #f8fafc);border:1px solid var(--pd-border);border-radius:999px;padding:1px 8px;min-width:28px;text-align:center}
   .pd-brand-empty{padding:12px;text-align:center;font-size:13px;color:var(--pd-muted)}
-  @media (max-width: 575.98px){
-    .pd-brand-filter{width:100%}
+  @media (min-width: 992px){ .pd-cat-filter{display:none} }
+  @media (max-width: 991.98px){
+    .pd-filter-bar{width:100%}
+    .pd-brand-filter{flex:1 1 0;min-width:0}
     .pd-brand-toggle{width:100%;max-width:none;justify-content:space-between}
+    .pd-brand-toggle-label{flex:1;text-align:left}
+  }
+  @media (max-width: 575.98px){
     .pd-brand-menu{width:calc(100vw - 32px);max-width:none}
     .pd-brand-list{max-height:55vh}
     .pd-brand-item{padding:11px 12px}

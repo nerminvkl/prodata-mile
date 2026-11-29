@@ -97,6 +97,13 @@
   </section>
 
   <style>
+    .pd-cat-section { padding-top: 40px; padding-bottom: 8px; }
+    .pd-cat-section + .pd-product-section { padding-top: 32px; }
+    @media (max-width: 991.98px) {
+      .pd-cat-section { padding-top: 28px; padding-bottom: 4px; }
+      .pd-product-section { padding: 36px 0; }
+      .pd-cat-section + .pd-product-section { padding-top: 20px; }
+    }
     /* Kategorije: horizontalni scroll na laptopu manjeg ekrana, tabletu i mobitelu */
     @media (max-width: 991.98px) {
       .pd-cat-scroll {
@@ -132,9 +139,9 @@
     }
   </style>
 
-  <section class="container-xl py-5">
-    <h2 class="pd-section-title mb-4">Kategorije</h2>
-    <div class="row g-3 pd-cat-scroll">
+  <section class="container-xl pd-cat-section">
+    <h2 class="pd-section-title mb-3 mb-lg-4">Kategorije</h2>
+    <div class="row g-2 g-lg-3 pd-cat-scroll">
       {% for c in categories %}
       <div class="col-6 col-md-4 col-lg-3 col-xl-2 pd-cat-scroll-item">
         <a href="{% url 'catalog' %}?category={{ c.slug }}" class="pd-category-tile" title="{{ c.label }}">
