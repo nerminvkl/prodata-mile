@@ -7,7 +7,10 @@ import os
 def serve_media(request, path):
     full_path = os.path.join(settings.MEDIA_ROOT, path)
     if os.path.exists(full_path) and os.path.isfile(full_path):
-        return FileResponse(open(full_path, 'rb'))
+        response = FileResponse(open(full_path, 'rb'))
+        # Slike proizvoda se rijetko mijenjaju → keš u pregledniku 30 dana
+        response["Cache-Control"] = "public, max-age=2592000"
+        return response
     raise Http404
 
 from shop.notifications import new_orders_status

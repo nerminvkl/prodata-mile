@@ -53,6 +53,7 @@ if DEBUG:
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.middleware.gzip.GZipMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -186,9 +187,13 @@ STORAGES = {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.StaticFilesStorage",
+        # Hash u imenu fajla + .gz verzije → keš u pregledniku "zauvijek" (immutable)
+        "BACKEND": "django_project.storage.StaticStorage",
     },
 }
+
+# Fajlovi bez hasha u imenu (npr. /static/images/nema-slike.svg iz JS-a) — keš 1 dan
+WHITENOISE_MAX_AGE = 0 if DEBUG else 60 * 60 * 24
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/stable/ref/settings/#default-auto-field
