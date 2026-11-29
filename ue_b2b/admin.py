@@ -63,6 +63,45 @@ class UECategoryMapAdmin(ModelAdmin):
     list_editable = ["category", "auto_publish"]
     list_filter = ["auto_publish", ("category", admin.EmptyFieldListFilter)]
     search_fields = ["ue_category"]
+    actions = ["apply_category_to_products", "publish_category"]
+
+    @admin.action(description="Prebaci već objavljene proizvode u mapiranu kategoriju")
+    def apply_category_to_products(self, request, queryset):
+        from shop.models import Product
+
+        moved = 0
+        skipped = []
+        for mapping in queryset:
+            if not mapping.category_id:
+                skipped.append(mapping.ue_category)
+                continue
+            product_ids = UEProduct.objects.filter(
+                category=mapping.ue_category, product__isnull=False
+            ).values_list("product_id", flat=True)
+            moved += Product.objects.filter(pk__in=list(product_ids)).exclude(
+                category_id=mapping.category_id
+            ).update(category_id=mapping.category_id)
+        msg = f"Prebačeno {moved} proizvoda."
+        if skipped:
+            msg += f" Bez mapirane kategorije (preskočeno): {', '.join(skipped)}."
+        messages.success(request, msg)
+
+    @admin.action(description="Objavi sve artikle sa zalihom iz ovih kategorija")
+    def publish_category(self, request, queryset):
+        created = updated = 0
+        cats = list(queryset.values_list("ue_category", flat=True))
+        items = UEProduct.objects.filter(category__in=cats, is_active=True, stock__gt=0)
+        for item in items.select_related("product")[:300]:
+            product, was_created = services.publish_item(item, download_image=False)
+            if product is None:
+                continue
+            created += int(was_created)
+            updated += int(not was_created)
+        messages.success(
+            request,
+            f"Kreirano {created}, ažurirano {updated} proizvoda (max 300 odjednom). "
+            "Slike se preuzimaju pri sljedećoj sinhronizaciji ili sa 'ue_sync --images'.",
+        )
 
 
 @admin.register(UESyncLog)
