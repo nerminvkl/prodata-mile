@@ -2,6 +2,7 @@
 
 import logging
 import threading
+import urllib.parse
 import urllib.request
 from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
@@ -60,20 +61,77 @@ def _unique_slug(name, sku):
     return slug
 
 
-def _download_image(product, url):
-    if not url or product.image:
-        return
+def _image_ext(content, ctype):
+    """Prepoznaj format slike po sadržaju (server ponekad šalje pogrešan Content-Type)."""
+    if content.startswith(b"\xff\xd8\xff"):
+        return "jpg"
+    if content.startswith(b"\x89PNG"):
+        return "png"
+    if content[:4] == b"RIFF" and content[8:12] == b"WEBP":
+        return "webp"
+    if content[:6] in (b"GIF87a", b"GIF89a"):
+        return "gif"
+    if ctype.startswith("image/"):
+        return {"image/png": "png", "image/webp": "webp", "image/gif": "gif"}.get(ctype.split(";")[0], "jpg")
+    return None
+
+
+def image_missing(product):
+    """True ako proizvod nema sliku ili fajl slike ne postoji na disku (npr. nakon redeploya)."""
+    if not product.image:
+        return True
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "ProData-B2B-Sync/1.0"})
+        return not product.image.storage.exists(product.image.name)
+    except Exception:
+        return True
+
+
+def _download_image(product, url, force=False):
+    """Preuzmi sliku sa UE i postavi je proizvodu. Vraća True ako je slika postavljena."""
+    if not url:
+        return False
+    if not force and not image_missing(product):
+        return False
+    safe_url = urllib.parse.quote(url.strip(), safe=":/?&=%#+,;@!$'()*~")
+    try:
+        req = urllib.request.Request(safe_url, headers={
+            "User-Agent": "Mozilla/5.0 (ProData-B2B-Sync/1.0)",
+            "Accept": "image/*,*/*;q=0.8",
+            "Referer": "https://www.ue.ba/",
+        })
         with urllib.request.urlopen(req, timeout=30) as resp:
             content = resp.read()
             ctype = resp.headers.get("Content-Type", "")
-        if not ctype.startswith("image/") or not content:
-            return
-        ext = {"image/png": "png", "image/webp": "webp", "image/gif": "gif"}.get(ctype.split(";")[0], "jpg")
+        ext = _image_ext(content, ctype) if content else None
+        if not ext:
+            log.warning("UE slika nije slika (%s, Content-Type=%s)", url, ctype)
+            return False
         product.image.save(f"ue-{slugify(product.name)[:60]}.{ext}", ContentFile(content), save=True)
+        return True
     except Exception as e:  # slika nije kritična
         log.warning("UE slika nije preuzeta (%s): %s", url, e)
+        return False
+
+
+def fill_missing_images(limit=300, stdout=None):
+    """Ponovo preuzmi slike za objavljene proizvode koji je nemaju (ili im je fajl nestao)."""
+    fixed = tried = 0
+    items = (
+        UEProduct.objects.filter(product__isnull=False, is_active=True)
+        .exclude(image_url="")
+        .select_related("product")
+    )
+    for item in items.iterator():
+        if tried >= limit:
+            break
+        if not image_missing(item.product):
+            continue
+        tried += 1
+        if _download_image(item.product, item.image_url, force=True):
+            fixed += 1
+    if stdout and tried:
+        stdout.write(f"Slike: pokušano {tried}, preuzeto {fixed}")
+    return fixed, tried
 
 
 def publish_item(item, download_image=True):
@@ -248,6 +306,9 @@ def run_sync(data=None, dry_run=False, stdout=None):
                 for item in UEProduct.objects.filter(category__in=auto_cats, product__isnull=True, is_active=True, stock__gt=0):
                     _, created = publish_item(item)
                     stats["published"] += int(created)
+
+            # Slike koje fale (neuspjelo preuzimanje ili obrisane pri redeployu)
+            fill_missing_images(stdout=stdout)
 
         if stats["total"] == 0:
             raise feed.FeedError("Feed ne sadrži nijedan artikal.")

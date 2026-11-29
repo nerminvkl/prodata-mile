@@ -13,8 +13,14 @@ class Command(BaseCommand):
         parser.add_argument("--file", help="Koristi lokalni XML umjesto poziva UE linka (za testiranje).")
         parser.add_argument("--inspect", action="store_true", help="Samo prikaži strukturu feeda i prepoznata polja, bez upisa.")
         parser.add_argument("--dry-run", action="store_true", help="Parsiraj feed, ali ništa ne upisuj u bazu.")
+        parser.add_argument("--images", action="store_true", help="Samo ponovo preuzmi slike koje fale objavljenim proizvodima (bez poziva feeda).")
 
     def handle(self, *args, **opts):
+        if opts["images"]:
+            fixed, tried = services.fill_missing_images(limit=100000, stdout=self.stdout)
+            if not tried:
+                self.stdout.write("Svi objavljeni proizvodi (koji u feedu imaju sliku) već imaju sliku.")
+            return
         data = None
         if opts["file"]:
             path = Path(opts["file"])

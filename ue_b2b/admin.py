@@ -16,7 +16,7 @@ class UEProductAdmin(ModelAdmin):
     readonly_fields = ["raw", "first_seen", "last_seen"]
     autocomplete_fields = ["product"]
     list_per_page = 50
-    actions = ["publish_to_shop", "unlink_from_shop"]
+    actions = ["publish_to_shop", "refetch_images", "unlink_from_shop"]
 
     @display(description="MPC u shopu")
     def shop_price(self, obj):
@@ -38,6 +38,18 @@ class UEProductAdmin(ModelAdmin):
             else:
                 updated += 1
         messages.success(request, f"Kreirano {created}, ažurirano {updated} proizvoda. Bez cijene: {failed}.")
+
+    @admin.action(description="Ponovo preuzmi slike (za objavljene artikle)")
+    def refetch_images(self, request, queryset):
+        ok = failed = no_url = 0
+        for item in queryset.select_related("product").exclude(product=None)[:100]:
+            if not item.image_url:
+                no_url += 1
+            elif services._download_image(item.product, item.image_url, force=True):
+                ok += 1
+            else:
+                failed += 1
+        messages.info(request, f"Preuzeto {ok}, neuspjelo {failed}, UE nema sliku: {no_url}. (max 100 odjednom)")
 
     @admin.action(description="Odveži od proizvoda u shopu (proizvod ostaje)")
     def unlink_from_shop(self, request, queryset):
