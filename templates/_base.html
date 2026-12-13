@@ -7,7 +7,9 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
   <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
   <title>{% block title %}ProData d.o.o. Velika Kladuša{% endblock title %}</title>
-  <meta name="description" content="{% block meta_description %}ProData d.o.o. — IT oprema, POS kase i video nadzor. Velika Kladuša, BiH.{% endblock %}">
+  <meta name="description" content="{% block meta_description %}{% if meta_description %}{{ meta_description }}{% else %}ProData d.o.o. — IT oprema, POS kase i video nadzor. Velika Kladuša, BiH.{% endif %}{% endblock %}">
+  {% block robots %}{% if meta_noindex %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
+  {% if not meta_noindex %}<link rel="canonical" href="{% block canonical %}{% if canonical_url %}{{ canonical_url }}{% else %}https://www.prodata.ba{{ request.path }}{% endif %}{% endblock %}">{% endif %}
   <link rel="shortcut icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
 
   <!-- Open Graph -->
@@ -19,6 +21,7 @@
   {% block og_image_size %}<meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">{% endblock %}
   {% block og_extra %}{% endblock %}
+  {% block jsonld %}{% if jsonld %}{% load seo_tags %}{{ jsonld|ld_json }}{% endif %}{% endblock %}
   <meta name="twitter:card" content="summary_large_image">
   <meta property="og:locale" content="bs_BA">
   <meta property="og:site_name" content="ProData d.o.o.">

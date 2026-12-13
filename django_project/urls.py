@@ -14,8 +14,11 @@ def serve_media(request, path):
     raise Http404
 
 from shop.notifications import new_orders_status
+from shop.seo import robots_txt, sitemap_xml
 
 urlpatterns = [
+    path("robots.txt", robots_txt, name="robots_txt"),
+    path("sitemap.xml", sitemap_xml, name="sitemap_xml"),
     path("admin/narudzbe/status/", new_orders_status, name="admin_new_orders_status"),
     path("admin/", admin.site.urls),
     path("accounts/", include("allauth.urls")),

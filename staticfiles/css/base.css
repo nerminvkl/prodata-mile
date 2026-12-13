@@ -922,3 +922,9 @@ html,body{overflow-x:clip}
   .pp-price-box{padding:16px}
   .pp-share em{display:none}
 }
+
+/* Korpa: dugmad su POST forme — forma ne smije mijenjati raspored */
+.ct-inline{display:contents}
+.ct-qty-btn,.ct-remove{border:0;cursor:pointer;font-family:inherit}
+.ct-remove{background:transparent}
+.cx-desc{max-width:760px;margin:8px 0 4px;font-size:15px;line-height:1.6;color:rgba(255,255,255,.82)}

@@ -6,6 +6,10 @@ class Category(models.Model):
     label = models.CharField("Naziv", max_length=100)
     slug = models.SlugField("URL (slug)", unique=True)
     icon_svg = models.TextField("Ikona (SVG kod)", blank=True)
+    description = models.TextField(
+        "Opis kategorije", blank=True,
+        help_text="1–2 rečenice. Prikazuje se ispod naslova kategorije i u Google rezultatima.",
+    )
     order = models.PositiveIntegerField("Redoslijed", default=0)
 
     class Meta:

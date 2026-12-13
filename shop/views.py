@@ -9,6 +9,9 @@ import logging
 from django.core.mail import EmailMessage
 from .turnstile import verify_turnstile
 from .notifications import notify_admin_new_order
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
+from . import seo
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +29,7 @@ def home(request):
     return render(request, "shop/home.html", context)
 
 CATALOG_SORTS = {
-    "novo": ("Najnovije", ["-created_at"]),
+    "novo": ("Najnovije", ["-created_at", "-id"]),
     "cijena_asc": ("Cijena: od najniže", ["eff_price", "name"]),
     "cijena_desc": ("Cijena: od najviše", ["-eff_price", "name"]),
     "naziv": ("Naziv A–Z", [Lower("name")]),
@@ -82,9 +85,33 @@ def catalog(request):
     else:
         title = "Katalog proizvoda"
 
+    # SEO: kanonska adresa bez sortiranja/brenda; pretraga i brend-filteri se ne indeksiraju
+    single_cat = active_cats[0] if len(active_cats) == 1 and not q else None
+    canonical = seo.absolute(seo.catalog_path(
+        category=category_slug if active_cats and not q else "",
+        page=page_obj.number,
+    ))
+    noindex = bool(q or brand)
+    if single_cat:
+        meta_description = single_cat.description.strip() or (
+            f"{single_cat.label} u ponudi ProData d.o.o. Velika Kladuša — {single_cat.n} proizvoda. "
+            "Dostava, garancija i plaćanje pouzećem."
+        )
+    elif q:
+        meta_description = f"Rezultati pretrage za „{q}” — ProData d.o.o. Velika Kladuša."
+    else:
+        meta_description = (
+            "Katalog ProData d.o.o.: laptopi, računari, printeri i toneri, mobiteli, POS oprema i video nadzor. "
+            "Dostava u Velikoj Kladuši i okolini, plaćanje pouzećem."
+        )
+
     context = {
         "products": page_obj,
         "page_obj": page_obj,
+        "canonical_url": canonical,
+        "meta_noindex": noindex,
+        "meta_description": meta_description,
+        "single_cat": single_cat,
         "categories": categories,
         "active_category": category_slug,
         "active_cats": active_cats,
@@ -100,7 +127,7 @@ def catalog(request):
     return render(request, "shop/catalog.html", context)
 
 def product_detail(request, slug):
-    product = get_object_or_404(Product.objects.select_related("category"), slug=slug, is_active=True)
+    product = get_object_or_404(Product.objects.select_related("category", "ue_item"), slug=slug, is_active=True)
     related = []
     if product.category_id:
         related = (
@@ -109,10 +136,17 @@ def product_detail(request, slug):
             .select_related("category")
             .order_by("-created_at")[:6]
         )
+    og = _product_og(product)
+    crumbs = [("Početna", seo.absolute("/")), ("Katalog", seo.absolute(seo.catalog_path()))]
+    if product.category:
+        crumbs.append((product.category.label, seo.absolute(seo.catalog_path(category=product.category.slug))))
+    crumbs.append((product.name, og["url"]))
     return render(request, "shop/product_detail.html", {
         "product": product,
-        "og": _product_og(product),
+        "og": og,
         "related": related,
+        "canonical_url": og["url"],
+        "jsonld": [seo.ld_product(product, og), seo.ld_breadcrumbs(crumbs)],
     })
 
 
@@ -134,10 +168,16 @@ def _product_og(product):
 
     price = product.sale_price if product.is_on_sale else product.price
     text = " ".join(strip_tags(product.description or "").split())
-    if text:
-        description = Truncator(text).chars(180)
+    # UE opis je često samo ponovljen naziv — tada ga ne koristimo kao opis
+    plain = text if text and text.lower() != product.name.lower() else ""
+    if plain:
+        description = Truncator(plain).chars(150)
     else:
-        description = f"{product.name}"
+        description = (
+            f"{product.name}"
+            f"{' — ' + product.brand if product.brand and product.brand.lower() not in product.name.lower() else ''}. "
+            "Dostava u Velikoj Kladuši i okolini, garancija, plaćanje pouzećem"
+        )
     description = f"{price} KM · {description}"
 
     return {
@@ -146,11 +186,15 @@ def _product_og(product):
         "image": image,
         "url": base + product.get_absolute_url() if hasattr(product, "get_absolute_url") else f"{base}/katalog/{product.slug}/",
         "price": price,
+        "plain_description": Truncator(plain).chars(500) if plain else "",
     }
 
 def pos(request):
-    products = Product.objects.filter(is_active=True, category__slug="pos-kase")
-    return render(request, "shop/pos.html", {"products": products})
+    """Stara /pos/ stranica → trajno preusmjerenje na POS kategoriju u katalogu."""
+    from django.http import HttpResponsePermanentRedirect
+
+    cat = Category.objects.filter(slug__icontains="pos").order_by("order").first()
+    return HttpResponsePermanentRedirect(seo.catalog_path(category=cat.slug) if cat else seo.catalog_path())
 
 def blog_detail(request, slug):
     post = get_object_or_404(BlogPost, slug=slug, is_published=True)
@@ -195,7 +239,7 @@ def kontakt(request):
         messages.success(request, 'Vaš upit je uspješno poslan!')
         return redirect('kontakt')
 
-    return render(request, 'shop/kontakt.html', {'turnstile_site_key': settings.TURNSTILE_SITE_KEY})
+    return render(request, 'shop/kontakt.html', {'turnstile_site_key': settings.TURNSTILE_SITE_KEY, 'jsonld': seo.ld_store()})
 
 def cart(request):
     return render(request, "shop/cart.html", {})
@@ -228,25 +272,39 @@ def cart(request):
         artikal_rijec = 'artikala'
     return render(request, 'shop/cart.html', {'items': items, 'ukupno': ukupno, 'broj_artikala': broj_artikala, 'artikal_rijec': artikal_rijec})
 
+def _safe_back(request, fallback):
+    """Povratak na stranicu sa koje je kupac došao — samo unutar našeg sajta."""
+    nxt = request.POST.get("next") or request.META.get("HTTP_REFERER", "")
+    if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return redirect(nxt)
+    return redirect(fallback)
+
+
+# Korpa: samo POST (CSRF zaštita; pretraživači ne prate POST forme)
+
+@require_POST
 def add_to_cart(request, pk):
+    product = get_object_or_404(Product, pk=pk, is_active=True)
     cart = request.session.get('cart', {})
     try:
-        qty = max(1, min(int(request.GET.get('qty', 1)), 99))
+        qty = max(1, min(int(request.POST.get('qty', 1)), 99))
     except (TypeError, ValueError):
         qty = 1
-    cart[str(pk)] = cart.get(str(pk), 0) + qty
+    cart[str(product.pk)] = cart.get(str(product.pk), 0) + qty
     request.session['cart'] = cart
-    if request.GET.get('from') == 'cart':
+    if request.POST.get('from') == 'cart':
         return redirect('cart')
     messages.success(request, 'Proizvod dodan u korpu.')
-    return redirect(request.META.get('HTTP_REFERER', 'home'))
+    return _safe_back(request, 'home')
 
+@require_POST
 def remove_from_cart(request, pk):
     cart = request.session.get('cart', {})
     cart.pop(str(pk), None)
     request.session['cart'] = cart
     return redirect('cart')
 
+@require_POST
 def decrease_cart(request, pk):
     cart = request.session.get('cart', {})
     key = str(pk)

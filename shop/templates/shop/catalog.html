@@ -10,6 +10,7 @@
       {% if active_cats or q %}<a href="{% url 'catalog' %}">Katalog</a><span>/</span><b>{{ catalog_title }}</b>{% else %}<b>Katalog</b>{% endif %}
     </nav>
     <h1 class="cx-title">{{ catalog_title }}</h1>
+    {% if single_cat and single_cat.description and page_obj.number == 1 %}<p class="cx-desc">{{ single_cat.description }}</p>{% endif %}
     <p class="cx-sub">{{ page_obj.paginator.count }} proizvod{{ page_obj.paginator.count|pluralize:",a" }}{% if not active_cats and not q %} u {{ categories|length }} kategorij{{ categories|length|pluralize:"i,a" }}{% endif %}</p>
   </div>
 </section>

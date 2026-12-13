@@ -1,5 +1,6 @@
 from django.db.models import Count, Q
-from django.views.generic import TemplateView
+from django.views.generic import RedirectView, TemplateView
+from shop.seo import ld_store
 from shop.models import Category, Product, BlogPost, Partner, HeroSlide
 
 
@@ -106,8 +107,12 @@ class HomePageView(TemplateView):
         ctx["partners"] = Partner.objects.all()
         ctx["hero_slides"] = HeroSlide.objects.filter(is_active=True)
         ctx["partner_logos_default"] = Partner.objects.all()
+        ctx["jsonld"] = ld_store()
         return ctx
 
 
-class AboutPageView(TemplateView):
-    template_name = "pages/about.html"
+class AboutPageView(RedirectView):
+    """Prazna šablonska 'About page' → trajno preusmjerenje na Kontakt."""
+
+    permanent = True
+    pattern_name = "kontakt"
